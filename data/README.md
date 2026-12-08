@@ -1,20 +1,8 @@
-# data/
+# Datos de la competencia
 
-Aquí va la data de la competencia. **No se sube a GitHub** (está en el `.gitignore`).
+Archivos del conjunto meteorológico GFS→WRF. Los archivos binarios se almacenan en Git LFS.
 
-Bájala de la pestaña *Data* de la competencia en Kaggle o con la API, desde la raíz del repositorio:
-
-```bash
-kaggle competitions download -c hackathon-ia-pucp-2026
-unzip hackathon-ia-pucp-2026.zip -d data/
-```
-
-Debe quedar así:
-
-```text
-data/
-├── train.npz
-├── test.npz
-├── static.npz
-└── sample_submission.csv
-```
+- `train.npz`: entradas GFS y objetivos WRF de 2,935 horas (18 feb–30 jun 2024).
+- `test.npz`: entradas GFS de 792 horas (2 jul–4 ago 2024); los objetivos se predicen.
+- `static.npz`: relieve (DEM) y coordenadas de ambas grillas.
+- `sample_submission.csv`: plantilla de envío con climatología.
