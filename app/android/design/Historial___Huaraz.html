@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayraGo — Gráficos e Historial</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="58165abd6353a934===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mountain-blue': '#1E4635',
+        'lagoon-turquoise': '#1B7A7E',
+        'valley-green': '#487C53',
+        'crop-green': '#9ABF78',
+        'glacier-white': '#F3F2EC',
+        'earth-ochre': '#9E6B43',
+        'temp-very-cold': '#1D4ED8',
+        'on-temp-very-cold': '#FFFFFF',
+        'temp-cold': '#38BDF8',
+        'on-temp-cold': '#0F1B16',
+        'temp-mild': '#487C53',
+        'on-temp-mild': '#FFFFFF',
+        'temp-warm': '#EAB308',
+        'on-temp-warm': '#0F1B16',
+        'temp-high': '#F97316',
+        'on-temp-high': '#0F1B16',
+        'temp-hot': '#DC2626',
+        'on-temp-hot': '#FFFFFF',
+        'light-primary': '#1E4635',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EAE0',
+        'light-on-primary-container': '#122C21',
+        'light-secondary': '#1B7A7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6EEEE',
+        'light-on-secondary-container': '#0E3F42',
+        'light-tertiary': '#8C5D38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F2E5D8',
+        'light-on-tertiary-container': '#3A2311',
+        'light-error': '#C8372D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE7E5',
+        'light-on-error-container': '#7A1C15',
+        'light-background': '#F3F2EC',
+        'light-on-background': '#182720',
+        'light-surface': '#F3F2EC',
+        'light-surface-container-lowest': '#FAF9F5',
+        'light-surface-container-low': '#ECEBE3',
+        'light-surface-container': '#E3E1D7',
+        'light-surface-container-high': '#D8D6CA',
+        'light-surface-container-highest': '#CCC9BC',
+        'light-on-surface': '#182720',
+        'light-on-surface-variant': '#495B52',
+        'light-outline': '#78887F',
+        'light-outline-variant': '#D1CFC4',
+        'dark-primary': '#7EC89E',
+        'dark-on-primary': '#0E2419',
+        'dark-primary-container': '#1E4635',
+        'dark-on-primary-container': '#D8EAE0',
+        'dark-secondary': '#64C4C8',
+        'dark-on-secondary': '#0A2426',
+        'dark-secondary-container': '#173C3E',
+        'dark-on-secondary-container': '#D6EEEE',
+        'dark-tertiary': '#D4A373',
+        'dark-on-tertiary': '#2B1B0E',
+        'dark-tertiary-container': '#422C1A',
+        'dark-on-tertiary-container': '#F2E5D8',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#3B0D0A',
+        'dark-error-container': '#5C1B16',
+        'dark-on-error-container': '#FDE7E5',
+        'dark-background': '#0F1B16',
+        'dark-on-background': '#F2F4EE',
+        'dark-surface': '#0F1B16',
+        'dark-surface-container-lowest': '#0A130F',
+        'dark-surface-container-low': '#162620',
+        'dark-surface-container': '#1D3129',
+        'dark-surface-container-high': '#243D33',
+        'dark-surface-container-highest': '#2D4A3E',
+        'dark-on-surface': '#F2F4EE',
+        'dark-on-surface-variant': '#B5C4BC',
+        'dark-outline': '#5F7268',
+        'dark-outline-variant': '#2C4237',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'phase-superres': '600ms',
+        'phase-tilt-3d': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-superres': '200ms',
+        'phase-tilt-3d': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-superres': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'phase-tilt-3d': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+<style id="wayrago-transitions">
+@view-transition { navigation: auto; }
+@keyframes wgSlideIn { from { transform: translateY(8px); } to { transform: translateY(0); } }
+body { animation: wgSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+body.wg-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { body { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-background dark:bg-dark-background flex flex-col pb-24">
+
+    <!-- ENCABEZADO -->
+    <header class="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../inicio/Inicio.html" aria-label="Volver al inicio" class="w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-headline text-headline-md text-light-primary dark:text-dark-primary truncate">Gráficos del clima</h1>
+          <p id="history-place" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Huaraz · Solo datos registrados</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="toggleTheme()" aria-label="Cambiar modo claro u oscuro" class="w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary inline-flex items-center justify-center shrink-0">
+        <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <!-- SELECTOR DE VARIABLE (4 INSTRUMENTOS REALES) -->
+    <div class="px-4 py-2 grid grid-cols-4 gap-1.5">
+      <button type="button" data-var="temp" onclick="setVar(&#39;temp&#39;)" class="var-tab min-h-[44px] px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Temp.</button>
+      <button type="button" data-var="hum" onclick="setVar(&#39;hum&#39;)" class="var-tab min-h-[44px] px-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Humedad</button>
+      <button type="button" data-var="wind" onclick="setVar(&#39;wind&#39;)" class="var-tab min-h-[44px] px-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Viento</button>
+      <button type="button" data-var="alt" onclick="setVar(&#39;alt&#39;)" class="var-tab min-h-[44px] px-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Altura</button>
+    </div>
+
+    <!-- SELECTOR DE PERÍODO (oculto en Altura porque la elevación no cambia en el día) -->
+    <div id="period-bar" class="px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto">
+      <button type="button" data-period="ultimas" onclick="setPeriod(&#39;ultimas&#39;)" class="p-tab min-h-[40px] px-3 rounded-full bg-light-secondary-container dark:bg-dark-primary-container text-light-on-secondary-container dark:text-dark-on-primary-container font-label text-label-sm shrink-0">Últimas horas</button>
+      <button type="button" data-period="hoy" onclick="setPeriod(&#39;hoy&#39;)" class="p-tab min-h-[40px] px-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm shrink-0">Hoy</button>
+      <button type="button" data-period="ayer" onclick="setPeriod(&#39;ayer&#39;)" class="p-tab min-h-[40px] px-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm shrink-0">Ayer</button>
+      <button type="button" data-period="7dias" onclick="setPeriod(&#39;7dias&#39;)" class="p-tab min-h-[40px] px-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm shrink-0">7 días</button>
+      <button type="button" data-period="fecha" onclick="setPeriod(&#39;fecha&#39;)" class="p-tab min-h-[40px] px-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm shrink-0">Fecha</button>
+    </div>
+
+    <main class="px-4 pt-3 flex-1 flex flex-col gap-4">
+
+      <!-- LECTURA EN VIVO DEL DEDO SOBRE EL GRÁFICO -->
+      <div class="flex items-baseline justify-between gap-3">
+        <div>
+          <p id="scrub-label" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Último dato · 14:00</p>
+          <p id="scrub-value" class="font-headline text-[42px] leading-tight font-bold text-light-primary dark:text-dark-primary">16 °C</p>
+        </div>
+        <div class="text-right">
+          <p id="stat-high" class="font-label text-label-md text-light-error dark:text-temp-high">Máx: 16 °C</p>
+          <p id="stat-low" class="font-label text-label-md text-temp-very-cold dark:text-temp-cold">Mín: 1 °C</p>
+        </div>
+      </div>
+
+      <!-- ÁREA PROTAGONISTA DEL GRÁFICO INTERACTIVO (SIN WARI ADENTRO) -->
+      <section aria-label="Gráfico meteorológico interactivo" class="relative w-full rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 shadow-sm">
+        <canvas id="chart-canvas" width="340" height="250" class="w-full h-[250px] block cursor-crosshair touch-none"></canvas>
+        <p id="chart-hint" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center mt-1.5">Desliza el dedo sobre la curva para consultar cada hora</p>
+      </section>
+
+      <!-- BRÚJULA DINÁMICA Y PARTÍCULAS (solo visible en Viento) -->
+      <section id="wind-compass-panel" class="hidden items-center justify-between gap-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container p-4 border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="relative w-24 h-24 shrink-0">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-width="2"></circle>
+            <text x="50" y="15" text-anchor="middle" font-size="11" fill="currentColor" class="font-label">N</text>
+            <text x="88" y="54" text-anchor="middle" font-size="11" fill="currentColor" class="font-label">E</text>
+            <text x="50" y="93" text-anchor="middle" font-size="11" fill="currentColor" class="font-label">S</text>
+            <text x="12" y="54" text-anchor="middle" font-size="11" fill="currentColor" class="font-label">O</text>
+            <g id="compass-needle" transform="rotate(45 50 50)">
+              <polygon points="50,18 56,52 50,46 44,52" fill="#279C9C"></polygon>
+              <polygon points="50,82 55,52 50,56 45,52" fill="#7D95A5"></polygon>
+            </g>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <p class="font-label text-label-md text-light-primary dark:text-dark-primary">Dirección del viento</p>
+          <p id="wind-dir-text" class="font-headline text-title-lg mt-0.5">Noreste (NE)</p>
+          <p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Al seleccionar otra hora en el gráfico, la brújula gira con el dato real.</p>
+        </div>
+      </section>
+
+      <!-- EXPLICACIÓN BREVE Y SECUNDARIA -->
+      <p id="secondary-note" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant px-1">
+        Azul indica temperaturas muy bajas; verde, ambiente templado; y naranja, mayor calidez. Los tramos sin señal quedan en blanco sin datos inventados.
+      </p>
+
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR (4 pestañas) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur border-t border-light-outline-variant dark:border-dark-outline-variant px-2 py-1.5 grid grid-cols-4 gap-1 z-30">
+      <a href="../inicio/Inicio.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a href="../mapa-2d/Mapa2D.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+        <span class="font-label text-label-sm">Mapa</span>
+      </a>
+      <a href="../historial/Historial.html" aria-current="page" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">show_chart</span>
+        <span class="font-label text-label-sm">Historial</span>
+      </a>
+      <a href="../avisos/Avisos.html" class="min-h-[52px] rounded-md flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+        <span class="font-label text-label-sm">Avisos</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById('chart-canvas');
+    const ctx = canvas.getContext('2d');
+    let activeVar = 'temp';
+    let activePeriod = 'ultimas';
+    let scrubIdx = 5;
+
+    const series = {
+      temp: {
+        unit: '°C', minAxis: -2, maxAxis: 22,
+        note: 'Azul indica temperaturas bajas; verde, ambiente templado; y naranja, mayor calidez. Los tramos sin señal quedan vacíos sin datos inventados.',
+        pts: [
+          { t: '00:00', v: 4 }, { t: '02:00', v: null }, { t: '04:00', v: 2 },
+          { t: '06:00', v: 1 }, { t: '09:00', v: 9 }, { t: '12:00', v: 15 }, { t: '14:00', v: 16 }
+        ]
+      },
+      hum: {
+        unit: '%', minAxis: 0, maxAxis: 100,
+        note: 'La humedad relativa indica cuánta agua hay en el aire (de 0 % a 100 %). No significa probabilidad de lluvia.',
+        pts: [
+          { t: '00:00', v: 78 }, { t: '02:00', v: 82 }, { t: '04:00', v: 84 },
+          { t: '06:00', v: 86 }, { t: '09:00', v: 68 }, { t: '12:00', v: 54 }, { t: '14:00', v: 58 }
+        ]
+      },
+      wind: {
+        unit: 'km/h', minAxis: 0, maxAxis: 35,
+        note: 'Velocidad y dirección registradas por hora. Desliza sobre la línea para ver cómo gira la brújula.',
+        pts: [
+          { t: '00:00', v: 8, dir: 190, dName: 'Sur (S)' },
+          { t: '02:00', v: 7, dir: 170, dName: 'Sur (S)' },
+          { t: '04:00', v: 6, dir: 120, dName: 'Sureste (SE)' },
+          { t: '06:00', v: 6, dir: 90, dName: 'Este (E)' },
+          { t: '09:00', v: 11, dir: 60, dName: 'Noreste (NE)' },
+          { t: '12:00', v: 15, dir: 45, dName: 'Noreste (NE)' },
+          { t: '14:00', v: 14, dir: 35, dName: 'Noreste (NE)' }
+        ]
+      },
+      alt: {
+        unit: 'm', minAxis: 2000, maxAxis: 7000,
+        note: 'Perfil topográfico transversal desde el valle del Santa hasta la Cordillera Blanca. La elevación del lugar no varía durante el día.',
+        pts: [
+          { t: 'Valle', v: 2458 }, { t: 'Carhuaz', v: 2638 }, { t: 'Tu ubicación', v: 3052 },
+          { t: 'Ladera', v: 3820 }, { t: 'Glaciar', v: 5120 }, { t: 'Huascarán', v: 6768 }
+        ]
+      }
+    };
+
+    function drawChart() {
+      const dark = document.documentElement.classList.contains('dark');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const ds = series[activeVar];
+      const pts = ds.pts;
+      const padL = 38, padR = 16, padT = 20, padB = 30;
+      const gw = w - padL - padR;
+      const gh = h - padT - padB;
+
+      // Líneas guía y eje vertical
+      ctx.strokeStyle = dark ? '#263F53' : '#DCE5EC';
+      ctx.fillStyle = dark ? '#B2C5D3' : '#435B6B';
+      ctx.font = '500 11px "Instrument Sans", sans-serif';
+      for (let s = 0; s <= 4; s++) {
+        const y = padT + (s / 4) * gh;
+        const val = Math.round(ds.maxAxis - (s / 4) * (ds.maxAxis - ds.minAxis));
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(val, 4, y + 4);
+      }
+
+      const coords = pts.map((p, i) => {
+        const x = padL + (i / (pts.length - 1)) * gw;
+        const y = p.v === null ? null : padT + gh - ((p.v - ds.minAxis) / (ds.maxAxis - ds.minAxis)) * gh;
+        return { x, y, ...p };
+      });
+
+      // Área o relleno
+      if (activeVar === 'alt') {
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + gh);
+        grad.addColorStop(0, '#F4F8FA');
+        grad.addColorStop(0.4, '#7D95A5');
+        grad.addColorStop(1, '#487C53');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, padT + gh);
+        coords.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.lineTo(coords[coords.length - 1].x, padT + gh);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + gh);
+        if (activeVar === 'temp') {
+          grad.addColorStop(0, 'rgba(249,115,22,0.32)');
+          grad.addColorStop(0.5, 'rgba(72,124,83,0.28)');
+          grad.addColorStop(1, 'rgba(29,78,216,0.25)');
+        } else {
+          grad.addColorStop(0, 'rgba(39,156,156,0.35)');
+          grad.addColorStop(1, 'rgba(29,78,216,0.10)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        let started = false;
+        coords.forEach((c, idx) => {
+          if (c.y === null) { started = false; return; }
+          if (!started) { ctx.moveTo(c.x, padT + gh); ctx.lineTo(c.x, c.y); started = true; }
+          else { ctx.lineTo(c.x, c.y); }
+          if (idx === coords.length - 1 || coords[idx + 1].y === null) {
+            ctx.lineTo(c.x, padT + gh);
+            ctx.closePath();
+          }
+        });
+        ctx.fill();
+      }
+
+      // Curva principal (respetando huecos sin inventar datos)
+      ctx.strokeStyle = activeVar === 'temp' ? '#279C9C' : activeVar === 'hum' ? '#1D4ED8' : activeVar === 'wind' ? '#487C53' : '#163B52';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      let penDown = false;
+      coords.forEach(c => {
+        if (c.y === null) { penDown = false; return; }
+        if (!penDown) { ctx.moveTo(c.x, c.y); penDown = true; }
+        else { ctx.lineTo(c.x, c.y); }
+      });
+      ctx.stroke();
+
+      // Etiquetas del eje X y puntos
+      coords.forEach((c, i) => {
+        ctx.fillStyle = dark ? '#B2C5D3' : '#435B6B';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.t, c.x, h - 8);
+        if (c.y !== null) {
+          ctx.fillStyle = i === scrubIdx ? '#279C9C' : '#FFFFFF';
+          ctx.beginPath(); ctx.arc(c.x, c.y, i === scrubIdx ? 6.5 : 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#163B52'; ctx.lineWidth = 2; ctx.stroke();
+        }
+      });
+      ctx.textAlign = 'left';
+
+      // Línea vertical del dedo y lectura
+      const sel = coords[Math.min(scrubIdx, coords.length - 1)];
+      ctx.strokeStyle = 'rgba(39,156,156,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sel.x, padT); ctx.lineTo(sel.x, padT + gh); ctx.stroke();
+      ctx.setLineDash([]);
+
+      document.getElementById('scrub-label').textContent = activeVar === 'alt' ? `Punto: ${sel.t}` : `Hora seleccionada · ${sel.t}`;
+      document.getElementById('scrub-value').textContent = sel.v === null ? 'Sin dato' : `${sel.v.toLocaleString()} ${ds.unit}`;
+
+      const validVals = pts.filter(p => p.v !== null).map(p => p.v);
+      document.getElementById('stat-high').textContent = `Máx: ${Math.max(...validVals).toLocaleString()} ${ds.unit}`;
+      document.getElementById('stat-low').textContent = `Mín: ${Math.min(...validVals).toLocaleString()} ${ds.unit}`;
+
+      if (activeVar === 'wind' && sel.dir !== undefined) {
+        document.getElementById('compass-needle').setAttribute('transform', `rotate(${sel.dir} 50 50)`);
+        document.getElementById('wind-dir-text').textContent = sel.dName;
+      }
+    }
+
+    function handleScrub(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (clientX - rect.left - 38) / (rect.width - 54)));
+      const pts = series[activeVar].pts;
+      scrubIdx = Math.round(rel * (pts.length - 1));
+      drawChart();
+    }
+
+    canvas.addEventListener('pointerdown', e => handleScrub(e.clientX));
+    canvas.addEventListener('pointermove', e => { if (e.buttons > 0 || e.pointerType === 'touch') handleScrub(e.clientX); });
+
+    function setVar(v) {
+      activeVar = v;
+      scrubIdx = series[v].pts.length - 1;
+      document.querySelectorAll('.var-tab').forEach(b => {
+        const on = b.dataset.var === v;
+        b.className = on
+          ? 'var-tab min-h-[44px] px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm'
+          : 'var-tab min-h-[44px] px-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm';
+      });
+      document.getElementById('period-bar').classList.toggle('hidden', v === 'alt');
+      const windPanel = document.getElementById('wind-compass-panel');
+      windPanel.classList.toggle('hidden', v !== 'wind');
+      windPanel.classList.toggle('flex', v === 'wind');
+      document.getElementById('secondary-note').textContent = series[v].note;
+      document.getElementById('chart-hint').textContent = v === 'alt'
+        ? 'Desliza sobre el perfil para ver la altura del terreno'
+        : 'Desliza el dedo sobre la curva para consultar cada hora';
+      drawChart();
+    }
+
+    function setPeriod(p) {
+      activePeriod = p;
+      document.querySelectorAll('.p-tab').forEach(b => {
+        const on = b.dataset.period === p;
+        b.className = on
+          ? 'p-tab min-h-[40px] px-3 rounded-full bg-light-secondary-container dark:bg-dark-primary-container text-light-on-secondary-container dark:text-dark-on-primary-container font-label text-label-sm shrink-0'
+          : 'p-tab min-h-[40px] px-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm shrink-0';
+      });
+      drawChart();
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+      try { localStorage.setItem('wayrago_theme', dark ? 'dark' : 'light'); } catch (e) {}
+      drawChart();
+    }
+    function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
+
+    (function init() {
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('wayrago_theme') || 'light'; } catch (e) {}
+      const params = new URLSearchParams(window.location.search);
+      const v = params.get('var');
+      if (v && series[v]) activeVar = v;
+      applyTheme(savedTheme === 'dark');
+      setVar(activeVar);
+    })();
+  </script>
+<script id="wayrago-nav-fx">
+document.addEventListener("click", function(e) {
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  document.body.classList.add("wg-leaving");
+  setTimeout(() => { window.location.href = href; }, 170);
+});
+</script>
+
+
+</body></html>

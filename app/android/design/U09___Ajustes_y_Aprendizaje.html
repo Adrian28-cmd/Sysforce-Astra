@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayraGo — Ajustes</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="58165abd6353a934===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mountain-blue': '#1E4635',
+        'lagoon-turquoise': '#1B7A7E',
+        'valley-green': '#487C53',
+        'crop-green': '#9ABF78',
+        'glacier-white': '#F3F2EC',
+        'earth-ochre': '#9E6B43',
+        'temp-very-cold': '#1D4ED8',
+        'on-temp-very-cold': '#FFFFFF',
+        'temp-cold': '#38BDF8',
+        'on-temp-cold': '#0F1B16',
+        'temp-mild': '#487C53',
+        'on-temp-mild': '#FFFFFF',
+        'temp-warm': '#EAB308',
+        'on-temp-warm': '#0F1B16',
+        'temp-high': '#F97316',
+        'on-temp-high': '#0F1B16',
+        'temp-hot': '#DC2626',
+        'on-temp-hot': '#FFFFFF',
+        'light-primary': '#1E4635',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EAE0',
+        'light-on-primary-container': '#122C21',
+        'light-secondary': '#1B7A7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6EEEE',
+        'light-on-secondary-container': '#0E3F42',
+        'light-tertiary': '#8C5D38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F2E5D8',
+        'light-on-tertiary-container': '#3A2311',
+        'light-error': '#C8372D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE7E5',
+        'light-on-error-container': '#7A1C15',
+        'light-background': '#F3F2EC',
+        'light-on-background': '#182720',
+        'light-surface': '#F3F2EC',
+        'light-surface-container-lowest': '#FAF9F5',
+        'light-surface-container-low': '#ECEBE3',
+        'light-surface-container': '#E3E1D7',
+        'light-surface-container-high': '#D8D6CA',
+        'light-surface-container-highest': '#CCC9BC',
+        'light-on-surface': '#182720',
+        'light-on-surface-variant': '#495B52',
+        'light-outline': '#78887F',
+        'light-outline-variant': '#D1CFC4',
+        'dark-primary': '#7EC89E',
+        'dark-on-primary': '#0E2419',
+        'dark-primary-container': '#1E4635',
+        'dark-on-primary-container': '#D8EAE0',
+        'dark-secondary': '#64C4C8',
+        'dark-on-secondary': '#0A2426',
+        'dark-secondary-container': '#173C3E',
+        'dark-on-secondary-container': '#D6EEEE',
+        'dark-tertiary': '#D4A373',
+        'dark-on-tertiary': '#2B1B0E',
+        'dark-tertiary-container': '#422C1A',
+        'dark-on-tertiary-container': '#F2E5D8',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#3B0D0A',
+        'dark-error-container': '#5C1B16',
+        'dark-on-error-container': '#FDE7E5',
+        'dark-background': '#0F1B16',
+        'dark-on-background': '#F2F4EE',
+        'dark-surface': '#0F1B16',
+        'dark-surface-container-lowest': '#0A130F',
+        'dark-surface-container-low': '#162620',
+        'dark-surface-container': '#1D3129',
+        'dark-surface-container-high': '#243D33',
+        'dark-surface-container-highest': '#2D4A3E',
+        'dark-on-surface': '#F2F4EE',
+        'dark-on-surface-variant': '#B5C4BC',
+        'dark-outline': '#5F7268',
+        'dark-outline-variant': '#2C4237',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'phase-superres': '600ms',
+        'phase-tilt-3d': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-superres': '200ms',
+        'phase-tilt-3d': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-superres': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'phase-tilt-3d': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+<style id="wayrago-transitions">
+@view-transition { navigation: auto; }
+@keyframes wgSlideIn { from { transform: translateY(8px); } to { transform: translateY(0); } }
+body { animation: wgSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+body.wg-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { body { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-background dark:bg-dark-background flex flex-col">
+
+    <!-- ENCABEZADO -->
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../inicio/Inicio.html" aria-label="Volver al inicio" class="w-11 h-11 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-light-primary dark:text-dark-primary truncate">Ajustes</h1>
+      </div>
+
+      <button type="button" onclick="toggleTheme()" aria-label="Cambiar modo claro u oscuro" class="w-11 h-11 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary inline-flex items-center justify-center shrink-0">
+        <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="px-4 flex-1 flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant pb-12">
+
+      <!-- IDIOMA -->
+      <section class="py-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-title text-title-md">Idioma</h2>
+          <p id="current-lang-label" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Español</p>
+        </div>
+        <button type="button" onclick="openLangModal()" class="min-h-[44px] px-4 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary font-label text-label-md">Cambiar</button>
+      </section>
+
+      <!-- MI UBICACIÓN -->
+      <section class="py-4 flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md">Mi ubicación</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="../seleccion-localidad/SeleccionLocalidad.html" class="min-h-[48px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container flex items-center gap-2 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md text-lagoon-turquoise" aria-hidden="true">location_on</span>
+            <span>Cambiar localidad</span>
+          </a>
+          <a href="../mis-lugares/MisLugares.html" class="min-h-[48px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container flex items-center gap-2 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md text-lagoon-turquoise" aria-hidden="true">bookmarks</span>
+            <span>Mis lugares</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- APARIENCIA -->
+      <section class="py-4 flex flex-col gap-3">
+        <h2 class="font-title text-title-md">Apariencia</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setThemeChoice(&#39;light&#39;)" class="min-h-[44px] px-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Tema claro</button>
+          <button type="button" onclick="setThemeChoice(&#39;dark&#39;)" class="min-h-[44px] px-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Tema oscuro</button>
+          <button type="button" onclick="setThemeChoice(&#39;auto&#39;)" class="min-h-[44px] px-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Seguir sistema</button>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-body text-body-md">Texto grande</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer">
+            <span class="w-12 h-7 bg-light-surface-container-highest dark:bg-dark-surface-container-highest rounded-full peer peer-checked:bg-lagoon-turquoise after:content-[&#39;&#39;] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ANIMACIONES Y WARI -->
+      <section class="py-4 flex flex-col gap-3">
+        <h2 class="font-title text-title-md">Animaciones y Wari</h2>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-md">Mostrar a Wari</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" checked class="sr-only peer">
+            <span class="w-12 h-7 bg-light-surface-container-highest dark:bg-dark-surface-container-highest rounded-full peer peer-checked:bg-lagoon-turquoise after:content-[&#39;&#39;] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
+          </label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-md">Reducir animaciones</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer">
+            <span class="w-12 h-7 bg-light-surface-container-highest dark:bg-dark-surface-container-highest rounded-full peer peer-checked:bg-lagoon-turquoise after:content-[&#39;&#39;] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ACCESIBILIDAD Y CONECTIVIDAD -->
+      <section class="py-4 flex flex-col gap-3">
+        <h2 class="font-title text-title-md">Accesibilidad</h2>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-md">Lectura en voz alta</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" checked class="sr-only peer">
+            <span class="w-12 h-7 bg-light-surface-container-highest dark:bg-dark-surface-container-highest rounded-full peer peer-checked:bg-lagoon-turquoise after:content-[&#39;&#39;] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></span>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <a href="../descargas/Descargas.html" class="min-h-[48px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container flex items-center gap-2 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md text-lagoon-turquoise" aria-hidden="true">cloud_download</span>
+            <span>Descargas</span>
+          </a>
+          <a href="../avisos/Avisos.html" class="min-h-[48px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container flex items-center gap-2 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md text-lagoon-turquoise" aria-hidden="true">notifications</span>
+            <span>Avisos</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- CENTRO DE AYUDA VISUAL INTERACTIVO -->
+      <section aria-label="Centro de ayuda visual" class="py-4 flex flex-col gap-3">
+        <h2 class="font-title text-title-md">Centro de ayuda visual</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="showHelpTopic(0)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Mapa 3D</button>
+          <button type="button" onclick="showHelpTopic(1)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Colores</button>
+          <button type="button" onclick="showHelpTopic(2)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Gráficos</button>
+          <button type="button" onclick="showHelpTopic(3)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Sin señal</button>
+          <button type="button" onclick="showHelpTopic(4)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Alarmas</button>
+          <button type="button" onclick="showHelpTopic(5)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Datos</button>
+          <button type="button" onclick="showHelpTopic(6)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Idiomas</button>
+          <button type="button" onclick="showHelpTopic(7)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Voz alta</button>
+          <button type="button" onclick="showHelpTopic(8)" class="min-h-[48px] p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm">Lugares</button>
+        </div>
+        <div class="rounded-lg bg-light-primary-container/60 dark:bg-dark-primary-container/60 p-3.5">
+          <p id="help-title" class="font-label text-label-md text-light-primary dark:text-dark-primary">Mapa 3D</p>
+          <p id="help-body" class="font-body text-label-md mt-0.5">Arrastra el dedo para rotar e inclinar las montañas de la Cordillera Blanca y toca cualquier localidad para ver sus datos.</p>
+        </div>
+      </section>
+
+      <!-- INFORMACIÓN DE WAYRAGO -->
+      <section class="py-4 flex items-center justify-between">
+        <div>
+          <p class="font-headline text-title-md text-light-primary dark:text-dark-primary">WayraGo</p>
+          <p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Cordillera Blanca · Gratuita</p>
+        </div>
+        <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">v2.0</span>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL SELECTOR COMPLETO DE IDIOMAS (SIN BANDERAS) -->
+  <div id="lang-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-[360px] max-h-[82vh] rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-4 flex flex-col gap-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md">Elegir idioma</h2>
+        <button type="button" onclick="closeLangModal()" aria-label="Cerrar idiomas" class="w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <input id="lang-search" type="search" oninput="filterLangs(this.value)" placeholder="Buscar idioma..." class="min-h-[44px] px-3.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-body-md">
+      <div class="overflow-y-auto flex flex-col gap-2 pr-1">
+        <p class="font-label text-label-sm text-light-primary dark:text-dark-primary">Regional y Perú</p>
+        <button type="button" onclick="selectLang(&#39;Español&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Español</button>
+        <button type="button" onclick="selectLang(&#39;Quechua (Áncash)&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Quechua (Áncash)</button>
+        <button type="button" onclick="selectLang(&#39;Quechua (Cusco-Collao)&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Quechua (Cusco-Collao)</button>
+        <button type="button" onclick="selectLang(&#39;Aimara&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Aimara</button>
+        <button type="button" onclick="selectLang(&#39;Asháninka&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Asháninka</button>
+        <button type="button" onclick="selectLang(&#39;Awajún&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Awajún</button>
+        <p class="font-label text-label-sm text-light-primary dark:text-dark-primary pt-1">Internacionales</p>
+        <button type="button" onclick="selectLang(&#39;English&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">English</button>
+        <button type="button" onclick="selectLang(&#39;Português&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Português</button>
+        <button type="button" onclick="selectLang(&#39;Français&#39;)" class="lang-item min-h-[44px] px-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high text-left font-title text-label-lg">Français</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const helpTopics = [
+      { t: 'Mapa 3D', b: 'Arrastra el dedo para rotar e inclinar las montañas de la Cordillera Blanca y toca cualquier localidad para ver sus datos.' },
+      { t: 'Colores', b: 'Azul muestra frío intenso (cerca de 0 °C); verde, clima templado; y naranja, mayor calidez.' },
+      { t: 'Gráficos', b: 'Desliza el dedo sobre la curva de temperatura, humedad, viento o perfil de altura para ver el valor exacto.' },
+      { t: 'Sin señal', b: 'Si pierdes la conexión, WayraGo muestra un aviso claro con la fecha y hora de los últimos datos guardados.' },
+      { t: 'Alarmas', b: 'En Avisos > Mis alarmas puedes configurar alertas con botones grandes.' },
+      { t: 'Datos', b: 'Elige Descarga manual en Internet y descargas para no gastar datos móviles innecesariamente.' },
+      { t: 'Idiomas', b: 'Selecciona Español, Quechua, Aimara u otros idiomas sin banderas desde Ajustes.' },
+      { t: 'Voz alta', b: 'Pulsa Escuchar en las pantallas para oír el resumen del clima.' },
+      { t: 'Lugares', b: 'Guarda tu casa, chacra o comunidad en Mis lugares sin crear cuenta.' }
+    ];
+
+    function showHelpTopic(idx) {
+      document.getElementById('help-title').textContent = helpTopics[idx].t;
+      document.getElementById('help-body').textContent = helpTopics[idx].b;
+    }
+
+    function openLangModal() { document.getElementById('lang-modal').classList.remove('hidden'); }
+    function closeLangModal() { document.getElementById('lang-modal').classList.add('hidden'); }
+    function selectLang(name) {
+      document.getElementById('current-lang-label').textContent = name;
+      try { localStorage.setItem('wayrago_lang_name', name); } catch (e) {}
+      closeLangModal();
+    }
+    function filterLangs(q) {
+      const term = q.toLowerCase().trim();
+      document.querySelectorAll('.lang-item').forEach(b => b.classList.toggle('hidden', !b.textContent.toLowerCase().includes(term)));
+    }
+    function setThemeChoice(c) {
+      if (c === 'dark') applyTheme(true);
+      else if (c === 'light') applyTheme(false);
+      else applyTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+      try { localStorage.setItem('wayrago_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+    function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
+    (function init() {
+      let savedTheme = 'light', savedLang = 'Español';
+      try {
+        savedTheme = localStorage.getItem('wayrago_theme') || 'light';
+        savedLang = localStorage.getItem('wayrago_lang_name') || 'Español';
+      } catch (e) {}
+      applyTheme(savedTheme === 'dark');
+      document.getElementById('current-lang-label').textContent = savedLang;
+    })();
+  </script>
+<script id="wayrago-nav-fx">
+document.addEventListener("click", function(e) {
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  document.body.classList.add("wg-leaving");
+  setTimeout(() => { window.location.href = href; }, 170);
+});
+</script>
+
+
+</body></html>

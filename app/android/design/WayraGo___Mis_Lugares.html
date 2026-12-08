@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayraGo — Mis lugares</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="58165abd6353a934===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mountain-blue': '#1E4635',
+        'lagoon-turquoise': '#1B7A7E',
+        'valley-green': '#487C53',
+        'crop-green': '#9ABF78',
+        'glacier-white': '#F3F2EC',
+        'earth-ochre': '#9E6B43',
+        'temp-very-cold': '#1D4ED8',
+        'on-temp-very-cold': '#FFFFFF',
+        'temp-cold': '#38BDF8',
+        'on-temp-cold': '#0F1B16',
+        'temp-mild': '#487C53',
+        'on-temp-mild': '#FFFFFF',
+        'temp-warm': '#EAB308',
+        'on-temp-warm': '#0F1B16',
+        'temp-high': '#F97316',
+        'on-temp-high': '#0F1B16',
+        'temp-hot': '#DC2626',
+        'on-temp-hot': '#FFFFFF',
+        'light-primary': '#1E4635',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EAE0',
+        'light-on-primary-container': '#122C21',
+        'light-secondary': '#1B7A7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6EEEE',
+        'light-on-secondary-container': '#0E3F42',
+        'light-tertiary': '#8C5D38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F2E5D8',
+        'light-on-tertiary-container': '#3A2311',
+        'light-error': '#C8372D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE7E5',
+        'light-on-error-container': '#7A1C15',
+        'light-background': '#F3F2EC',
+        'light-on-background': '#182720',
+        'light-surface': '#F3F2EC',
+        'light-surface-container-lowest': '#FAF9F5',
+        'light-surface-container-low': '#ECEBE3',
+        'light-surface-container': '#E3E1D7',
+        'light-surface-container-high': '#D8D6CA',
+        'light-surface-container-highest': '#CCC9BC',
+        'light-on-surface': '#182720',
+        'light-on-surface-variant': '#495B52',
+        'light-outline': '#78887F',
+        'light-outline-variant': '#D1CFC4',
+        'dark-primary': '#7EC89E',
+        'dark-on-primary': '#0E2419',
+        'dark-primary-container': '#1E4635',
+        'dark-on-primary-container': '#D8EAE0',
+        'dark-secondary': '#64C4C8',
+        'dark-on-secondary': '#0A2426',
+        'dark-secondary-container': '#173C3E',
+        'dark-on-secondary-container': '#D6EEEE',
+        'dark-tertiary': '#D4A373',
+        'dark-on-tertiary': '#2B1B0E',
+        'dark-tertiary-container': '#422C1A',
+        'dark-on-tertiary-container': '#F2E5D8',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#3B0D0A',
+        'dark-error-container': '#5C1B16',
+        'dark-on-error-container': '#FDE7E5',
+        'dark-background': '#0F1B16',
+        'dark-on-background': '#F2F4EE',
+        'dark-surface': '#0F1B16',
+        'dark-surface-container-lowest': '#0A130F',
+        'dark-surface-container-low': '#162620',
+        'dark-surface-container': '#1D3129',
+        'dark-surface-container-high': '#243D33',
+        'dark-surface-container-highest': '#2D4A3E',
+        'dark-on-surface': '#F2F4EE',
+        'dark-on-surface-variant': '#B5C4BC',
+        'dark-outline': '#5F7268',
+        'dark-outline-variant': '#2C4237',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'phase-superres': '600ms',
+        'phase-tilt-3d': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-superres': '200ms',
+        'phase-tilt-3d': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-superres': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'phase-tilt-3d': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+<style id="wayrago-transitions">
+@view-transition { navigation: auto; }
+@keyframes wgSlideIn { from { transform: translateY(8px); } to { transform: translateY(0); } }
+body { animation: wgSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+body.wg-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { body { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-background dark:bg-dark-background flex flex-col">
+
+    <!-- ENCABEZADO -->
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../inicio/Inicio.html" aria-label="Volver al inicio" class="w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-headline text-headline-md text-light-primary dark:text-dark-primary truncate">Mis lugares</h1>
+          <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sin necesidad de crear cuenta</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="toggleTheme()" aria-label="Cambiar modo claro u oscuro" class="w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary inline-flex items-center justify-center shrink-0">
+        <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="px-4 flex-1 flex flex-col gap-3.5 pb-10">
+
+      <!-- LISTA DE LUGARES GUARDADOS -->
+      <section id="places-list" class="flex flex-col gap-3">
+
+        <article class="place-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <a href="../mapa-2d/Mapa2D.html" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Mi casa · Huaraz</h2>
+                <span class="inline-flex items-center gap-1 font-label text-label-sm text-valley-green dark:text-dark-secondary">
+                  <span class="w-2 h-2 rounded-full bg-valley-green"></span>
+                  Actualizado
+                </span>
+              </div>
+            </a>
+            <button type="button" onclick="removePlace(this)" aria-label="Quitar Mi casa" class="w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <a href="../mapa-2d/Mapa2D.html" class="grid grid-cols-3 gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Temperatura</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">14 °C</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Humedad</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">54 %</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Viento</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">15 km/h</span></div>
+          </a>
+        </article>
+
+        <article class="place-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <a href="../mapa-2d/Mapa2D.html" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-full bg-light-tertiary-container dark:bg-dark-secondary-container text-valley-green dark:text-dark-secondary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Mi comunidad · Carhuaz</h2>
+                <span class="inline-flex items-center gap-1 font-label text-label-sm text-valley-green dark:text-dark-secondary">
+                  <span class="w-2 h-2 rounded-full bg-valley-green"></span>
+                  Actualizado
+                </span>
+              </div>
+            </a>
+            <button type="button" onclick="removePlace(this)" aria-label="Quitar Mi comunidad" class="w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <a href="../mapa-2d/Mapa2D.html" class="grid grid-cols-3 gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Temperatura</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">16 °C</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Humedad</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">49 %</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Viento</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">12 km/h</span></div>
+          </a>
+        </article>
+
+        <article class="place-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <a href="../mapa-2d/Mapa2D.html" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container text-earth-ochre flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">agriculture</span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Mi chacra · Yungay</h2>
+                <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-variant dark:text-earth-ochre">
+                  <span class="w-2 h-2 rounded-full bg-earth-ochre"></span>
+                  Guardado (10:00)
+                </span>
+              </div>
+            </a>
+            <button type="button" onclick="removePlace(this)" aria-label="Quitar Mi chacra" class="w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <a href="../mapa-2d/Mapa2D.html" class="grid grid-cols-3 gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Temperatura</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">11 °C</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Humedad</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">68 %</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Viento</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">19 km/h</span></div>
+          </a>
+        </article>
+
+        <article class="place-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <a href="../mapa-2d/Mapa2D.html" class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-full bg-light-secondary-container dark:bg-dark-primary-container text-light-secondary dark:text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">work</span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Mi trabajo · Chavín</h2>
+                <span class="inline-flex items-center gap-1 font-label text-label-sm text-valley-green dark:text-dark-secondary">
+                  <span class="w-2 h-2 rounded-full bg-valley-green"></span>
+                  Actualizado
+                </span>
+              </div>
+            </a>
+            <button type="button" onclick="removePlace(this)" aria-label="Quitar Mi trabajo" class="w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          <a href="../mapa-2d/Mapa2D.html" class="grid grid-cols-3 gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Temperatura</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">13 °C</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Humedad</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">61 %</span></div>
+            <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Viento</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">11 km/h</span></div>
+          </a>
+        </article>
+
+      </section>
+
+      <!-- BOTÓN AÑADIR UN LUGAR -->
+      <button type="button" onclick="openAddModal()" class="mt-2 w-full min-h-[52px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_location_alt</span>
+        <span>Añadir un lugar</span>
+      </button>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL AÑADIR UN LUGAR -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-[360px] rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Añadir un lugar</h2>
+        <button type="button" onclick="closeAddModal()" aria-label="Cerrar" class="w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Nombre corto</span>
+        <input id="new-place-name" type="text" placeholder="Ej. Parcela Norte" class="min-h-[48px] px-3.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface">
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Localidad</span>
+        <select id="new-place-loc" class="min-h-[48px] px-3.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface">
+          <option value="Caraz">Caraz</option>
+          <option value="Recuay">Recuay</option>
+          <option value="Huari">Huari</option>
+          <option value="Marcará">Marcará</option>
+        </select>
+      </label>
+
+      <button type="button" onclick="confirmAddPlace()" class="w-full min-h-[48px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Guardar lugar</button>
+    </div>
+  </div>
+
+  <script>
+    function openAddModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+    function removePlace(btn) {
+      btn.closest('.place-card').remove();
+    }
+    function confirmAddPlace() {
+      const name = document.getElementById('new-place-name').value.trim() || 'Mi nuevo lugar';
+      const loc = document.getElementById('new-place-loc').value;
+      const list = document.getElementById('places-list');
+      const card = document.createElement('article');
+      card.className = 'place-card rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-lagoon-turquoise p-4 shadow-sm flex flex-col gap-3';
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <a href="../mapa-2d/Mapa2D.html" class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-11 h-11 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">place</span>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">${name} · ${loc}</h2>
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-valley-green dark:text-dark-secondary">
+                <span class="w-2 h-2 rounded-full bg-valley-green"></span>
+                Actualizado
+              </span>
+            </div>
+          </a>
+          <button type="button" onclick="removePlace(this)" aria-label="Quitar ${name}" class="w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+          </button>
+        </div>
+        <a href="../mapa-2d/Mapa2D.html" class="grid grid-cols-3 gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+          <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Temperatura</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">15 °C</span></div>
+          <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Humedad</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">56 %</span></div>
+          <div><span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Viento</span><span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">14 km/h</span></div>
+        </a>
+      `;
+      list.prepend(card);
+      document.getElementById('new-place-name').value = '';
+      closeAddModal();
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+      try { localStorage.setItem('wayrago_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+    function toggleTheme() {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    }
+    (function init() {
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('wayrago_theme') || 'light'; } catch (e) {}
+      applyTheme(savedTheme === 'dark');
+    })();
+  </script>
+<script id="wayrago-nav-fx">
+document.addEventListener("click", function(e) {
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  document.body.classList.add("wg-leaving");
+  setTimeout(() => { window.location.href = href; }, 170);
+});
+</script>
+
+
+</body></html>

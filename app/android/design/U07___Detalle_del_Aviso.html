@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayraGo — Detalle del aviso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="58165abd6353a934===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mountain-blue': '#1E4635',
+        'lagoon-turquoise': '#1B7A7E',
+        'valley-green': '#487C53',
+        'crop-green': '#9ABF78',
+        'glacier-white': '#F3F2EC',
+        'earth-ochre': '#9E6B43',
+        'temp-very-cold': '#1D4ED8',
+        'on-temp-very-cold': '#FFFFFF',
+        'temp-cold': '#38BDF8',
+        'on-temp-cold': '#0F1B16',
+        'temp-mild': '#487C53',
+        'on-temp-mild': '#FFFFFF',
+        'temp-warm': '#EAB308',
+        'on-temp-warm': '#0F1B16',
+        'temp-high': '#F97316',
+        'on-temp-high': '#0F1B16',
+        'temp-hot': '#DC2626',
+        'on-temp-hot': '#FFFFFF',
+        'light-primary': '#1E4635',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EAE0',
+        'light-on-primary-container': '#122C21',
+        'light-secondary': '#1B7A7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6EEEE',
+        'light-on-secondary-container': '#0E3F42',
+        'light-tertiary': '#8C5D38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F2E5D8',
+        'light-on-tertiary-container': '#3A2311',
+        'light-error': '#C8372D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE7E5',
+        'light-on-error-container': '#7A1C15',
+        'light-background': '#F3F2EC',
+        'light-on-background': '#182720',
+        'light-surface': '#F3F2EC',
+        'light-surface-container-lowest': '#FAF9F5',
+        'light-surface-container-low': '#ECEBE3',
+        'light-surface-container': '#E3E1D7',
+        'light-surface-container-high': '#D8D6CA',
+        'light-surface-container-highest': '#CCC9BC',
+        'light-on-surface': '#182720',
+        'light-on-surface-variant': '#495B52',
+        'light-outline': '#78887F',
+        'light-outline-variant': '#D1CFC4',
+        'dark-primary': '#7EC89E',
+        'dark-on-primary': '#0E2419',
+        'dark-primary-container': '#1E4635',
+        'dark-on-primary-container': '#D8EAE0',
+        'dark-secondary': '#64C4C8',
+        'dark-on-secondary': '#0A2426',
+        'dark-secondary-container': '#173C3E',
+        'dark-on-secondary-container': '#D6EEEE',
+        'dark-tertiary': '#D4A373',
+        'dark-on-tertiary': '#2B1B0E',
+        'dark-tertiary-container': '#422C1A',
+        'dark-on-tertiary-container': '#F2E5D8',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#3B0D0A',
+        'dark-error-container': '#5C1B16',
+        'dark-on-error-container': '#FDE7E5',
+        'dark-background': '#0F1B16',
+        'dark-on-background': '#F2F4EE',
+        'dark-surface': '#0F1B16',
+        'dark-surface-container-lowest': '#0A130F',
+        'dark-surface-container-low': '#162620',
+        'dark-surface-container': '#1D3129',
+        'dark-surface-container-high': '#243D33',
+        'dark-surface-container-highest': '#2D4A3E',
+        'dark-on-surface': '#F2F4EE',
+        'dark-on-surface-variant': '#B5C4BC',
+        'dark-outline': '#5F7268',
+        'dark-outline-variant': '#2C4237',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'phase-superres': '600ms',
+        'phase-tilt-3d': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-superres': '200ms',
+        'phase-tilt-3d': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-superres': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'phase-tilt-3d': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes wari-shiver {
+      0%, 100% { transform: translateX(0px); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+    .wari-shiver { animation: wari-shiver 0.35s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .wari-shiver { animation: none !important; }
+    }
+  </style>
+<style id="wayrago-transitions">
+@view-transition { navigation: auto; }
+@keyframes wgSlideIn { from { transform: translateY(8px); } to { transform: translateY(0); } }
+body { animation: wgSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+body.wg-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { body { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-background dark:bg-dark-background flex flex-col">
+
+    <!-- ENCABEZADO -->
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../avisos/Avisos.html" aria-label="Volver a avisos" class="w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-light-primary dark:text-dark-primary truncate">Detalle del aviso</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="speakDetail()" aria-label="Escuchar detalle completo" class="min-h-[44px] px-3 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary font-label text-label-md inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">volume_up</span>
+          <span>Escuchar</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" aria-label="Cambiar modo claro u oscuro" class="w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary inline-flex items-center justify-center">
+          <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-4 flex-1 flex flex-col gap-4 pb-8">
+
+      <!-- TARJETA PRINCIPAL CON WARI -->
+      <section class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-temp-very-cold dark:border-temp-cold p-5 flex flex-col items-center text-center gap-3 shadow-sm">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-temp-very-cold text-white font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">ac_unit</span>
+          <span>Aviso activo</span>
+        </span>
+
+        <div class="w-24 h-24 rounded-full bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-center my-1">
+          <svg class="w-16 h-16 wari-shiver" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <line x1="32" y1="8" x2="32" y2="15" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"></line>
+            <circle cx="32" cy="7" r="3" fill="#38BDF8"></circle>
+            <rect x="16" y="15" width="32" height="22" rx="9" fill="#FFFFFF" stroke="#163B52" stroke-width="2.5"></rect>
+            <rect x="21" y="20" width="22" height="11" rx="5" fill="#163B52"></rect>
+            <circle cx="27.5" cy="25.5" r="2.2" fill="#38BDF8"></circle>
+            <circle cx="36.5" cy="25.5" r="2.2" fill="#38BDF8"></circle>
+            <rect x="18" y="35" width="28" height="6" rx="3" fill="#C59A65"></rect>
+            <rect x="36" y="38" width="6" height="10" rx="2" fill="#C59A65"></rect>
+            <rect x="20" y="41" width="24" height="13" rx="6" fill="#FFFFFF" stroke="#163B52" stroke-width="2.5"></rect>
+          </svg>
+        </div>
+
+        <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Temperatura muy baja</h2>
+        <p class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface">En tu zona se registran condiciones cercanas a 0 °C. Condiciones que podrían favorecer una helada.</p>
+      </section>
+
+      <!-- DATOS ESTIMADOS -->
+      <section aria-label="Datos del aviso" class="grid grid-cols-3 gap-2.5">
+        <div class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 text-center">
+          <span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Valor</span>
+          <span class="block font-headline text-title-lg text-temp-very-cold dark:text-temp-cold mt-0.5">0 °C</span>
+        </div>
+        <div class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 text-center">
+          <span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hora</span>
+          <span class="block font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface mt-0.5">05:30</span>
+        </div>
+        <div class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 text-center">
+          <span class="block font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Lugar</span>
+          <span class="block font-headline text-title-md text-light-on-surface dark:text-dark-on-surface mt-0.5 truncate">Huaraz</span>
+        </div>
+      </section>
+
+      <!-- RECOMENDACIÓN PRÁCTICA -->
+      <section aria-label="Qué puedes hacer" class="rounded-xl bg-light-tertiary-container/60 dark:bg-dark-secondary-container/70 border border-light-outline-variant dark:border-dark-outline-variant p-4 flex flex-col gap-2">
+        <div class="flex items-center gap-2 text-light-on-tertiary-container dark:text-dark-on-secondary-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">eco</span>
+          <h3 class="font-title text-title-md">Recomendación sencilla</h3>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Cubre tus cultivos sensibles y abriga bien a niños y adultos mayores al salir temprano.</p>
+      </section>
+
+      <!-- BOTÓN PRINCIPAL -->
+      <a href="../mapa-2d/Mapa2D.html" class="mt-auto w-full min-h-[52px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-2 shadow-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+        <span>Ver en el mapa</span>
+      </a>
+
+    </main>
+
+  </div>
+
+  <script>
+    function speakDetail() {
+      const msg = 'Detalle del aviso: Temperatura muy baja, cerca de cero grados en Huaraz a las cinco y treinta de la mañana. Recomendación: cubre tus cultivos sensibles y abriga bien a niños y adultos mayores.';
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = 'es-PE';
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+      try { localStorage.setItem('wayrago_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    }
+
+    (function init() {
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('wayrago_theme') || 'light'; } catch (e) {}
+      applyTheme(savedTheme === 'dark');
+    })();
+  </script>
+<script id="wayrago-nav-fx">
+document.addEventListener("click", function(e) {
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  document.body.classList.add("wg-leaving");
+  setTimeout(() => { window.location.href = href; }, 170);
+});
+</script>
+
+
+</body></html>

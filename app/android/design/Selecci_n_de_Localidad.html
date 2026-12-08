@@ -1,0 +1,571 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayraGo — Elegir localidad</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="58165abd6353a934===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mountain-blue': '#1E4635',
+        'lagoon-turquoise': '#1B7A7E',
+        'valley-green': '#487C53',
+        'crop-green': '#9ABF78',
+        'glacier-white': '#F3F2EC',
+        'earth-ochre': '#9E6B43',
+        'temp-very-cold': '#1D4ED8',
+        'on-temp-very-cold': '#FFFFFF',
+        'temp-cold': '#38BDF8',
+        'on-temp-cold': '#0F1B16',
+        'temp-mild': '#487C53',
+        'on-temp-mild': '#FFFFFF',
+        'temp-warm': '#EAB308',
+        'on-temp-warm': '#0F1B16',
+        'temp-high': '#F97316',
+        'on-temp-high': '#0F1B16',
+        'temp-hot': '#DC2626',
+        'on-temp-hot': '#FFFFFF',
+        'light-primary': '#1E4635',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EAE0',
+        'light-on-primary-container': '#122C21',
+        'light-secondary': '#1B7A7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6EEEE',
+        'light-on-secondary-container': '#0E3F42',
+        'light-tertiary': '#8C5D38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F2E5D8',
+        'light-on-tertiary-container': '#3A2311',
+        'light-error': '#C8372D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE7E5',
+        'light-on-error-container': '#7A1C15',
+        'light-background': '#F3F2EC',
+        'light-on-background': '#182720',
+        'light-surface': '#F3F2EC',
+        'light-surface-container-lowest': '#FAF9F5',
+        'light-surface-container-low': '#ECEBE3',
+        'light-surface-container': '#E3E1D7',
+        'light-surface-container-high': '#D8D6CA',
+        'light-surface-container-highest': '#CCC9BC',
+        'light-on-surface': '#182720',
+        'light-on-surface-variant': '#495B52',
+        'light-outline': '#78887F',
+        'light-outline-variant': '#D1CFC4',
+        'dark-primary': '#7EC89E',
+        'dark-on-primary': '#0E2419',
+        'dark-primary-container': '#1E4635',
+        'dark-on-primary-container': '#D8EAE0',
+        'dark-secondary': '#64C4C8',
+        'dark-on-secondary': '#0A2426',
+        'dark-secondary-container': '#173C3E',
+        'dark-on-secondary-container': '#D6EEEE',
+        'dark-tertiary': '#D4A373',
+        'dark-on-tertiary': '#2B1B0E',
+        'dark-tertiary-container': '#422C1A',
+        'dark-on-tertiary-container': '#F2E5D8',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#3B0D0A',
+        'dark-error-container': '#5C1B16',
+        'dark-on-error-container': '#FDE7E5',
+        'dark-background': '#0F1B16',
+        'dark-on-background': '#F2F4EE',
+        'dark-surface': '#0F1B16',
+        'dark-surface-container-lowest': '#0A130F',
+        'dark-surface-container-low': '#162620',
+        'dark-surface-container': '#1D3129',
+        'dark-surface-container-high': '#243D33',
+        'dark-surface-container-highest': '#2D4A3E',
+        'dark-on-surface': '#F2F4EE',
+        'dark-on-surface-variant': '#B5C4BC',
+        'dark-outline': '#5F7268',
+        'dark-outline-variant': '#2C4237',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'phase-superres': '600ms',
+        'phase-tilt-3d': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-superres': '200ms',
+        'phase-tilt-3d': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-superres': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'phase-tilt-3d': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+<style id="wayrago-transitions">
+@view-transition { navigation: auto; }
+@keyframes wgSlideIn { from { transform: translateY(8px); } to { transform: translateY(0); } }
+body { animation: wgSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+body.wg-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { body { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-background dark:bg-dark-background flex flex-col gap-4 pb-8">
+
+    <!-- Cabecera -->
+    <header class="px-5 pt-5 pb-1 flex items-center justify-between gap-3">
+      <a href="../ubicacion-gps/UbicacionGPS.html" aria-label="Volver" class="w-12 h-12 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface shrink-0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex-1 min-w-0">
+        <span class="font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Cordillera Blanca</span>
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Elige tu localidad</h1>
+      </div>
+    </header>
+
+    <!-- Mapa 3D realista e interactivo de cobertura -->
+    <section class="px-5">
+      <div id="loc-3d-stage" class="relative w-full h-[260px] rounded-xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container shadow-md cursor-grab active:cursor-grabbing touch-none" style="perspective: 900px;">
+        <div id="loc-3d-plane" class="relative w-full h-full will-change-transform" style="transform: rotateX(24deg) rotateZ(-4deg) scale(1.52) translate3d(-1.5%, 3%, 0); transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB1iZMJzh_IpQVq9KEJ8qUgR1UniKZeLMJajraqcypquWF9sP29WA7maxRQnJJmKhQBSvIM7pWGibwqq-xQhRPSQr6k8ncMwXLhCF8ipafUpvVEafkxmXYhLAaKdUrC-kNRu-ECnC3oMNWkPScZxJKVZ6DPNjOI5alLntczwJsWmXWvYsxh0-dcO1L0kYD5qCBRsaa5we95zxTqkEdQvAajRQOozTmSc0csyqV9nXOz0qzIERBZHypnAirPTg" alt="Mapa 3D realista de la Cordillera Blanca" class="w-full h-full object-cover object-center select-none pointer-events-none" data-stitch-original-src="9fbaf2f239cbd518===../../images/wayrago_terrain_3d.jpg">
+          <div class="absolute inset-0 bg-gradient-to-t from-mountain-blue/70 via-transparent to-mountain-blue/15 pointer-events-none"></div>
+
+          <!-- Íconos de referencia local (colegios, iglesias, comisarías, plazas) estilo mapa urbano -->
+          <div id="poi-layer" class="absolute inset-0 pointer-events-none transition-opacity duration-300"></div>
+
+          <!-- Pines dinámicos sobre el relieve 3D -->
+          <button type="button" data-pin="Caraz" onclick="selectPlace(&#39;Caraz&#39;)" class="map-pin absolute top-[20%] left-[25%] -translate-x-1/2 -translate-y-1/2 min-h-[32px] px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-sm inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface transition-all duration-300">
+            <span class="pin-halo hidden absolute -inset-1 rounded-full bg-lagoon-turquoise/35 animate-ping pointer-events-none"></span>
+            <span class="material-symbols-outlined text-title-md text-temp-warm pin-icon" aria-hidden="true">wb_sunny</span>
+            <span>Caraz</span>
+            <span class="pin-temp hidden text-label-sm opacity-90 tabular-nums">19°</span>
+          </button>
+
+          <button type="button" data-pin="Yungay" onclick="selectPlace(&#39;Yungay&#39;)" class="map-pin absolute top-[34%] left-[42%] -translate-x-1/2 -translate-y-1/2 min-h-[32px] px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-sm inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface transition-all duration-300">
+            <span class="pin-halo hidden absolute -inset-1 rounded-full bg-lagoon-turquoise/35 animate-ping pointer-events-none"></span>
+            <span class="material-symbols-outlined text-title-md text-valley-green pin-icon" aria-hidden="true">wb_sunny</span>
+            <span>Yungay</span>
+            <span class="pin-temp hidden text-label-sm opacity-90 tabular-nums">18°</span>
+          </button>
+
+          <button type="button" data-pin="Huaraz" onclick="selectPlace(&#39;Huaraz&#39;)" class="map-pin absolute top-[46%] left-[52%] -translate-x-1/2 -translate-y-1/2 min-h-[36px] px-3 py-1 rounded-full bg-light-primary text-light-on-primary shadow-md inline-flex items-center gap-1.5 font-label text-label-md scale-110 z-10 transition-all duration-300">
+            <span class="pin-halo absolute -inset-1 rounded-full bg-lagoon-turquoise/40 animate-ping pointer-events-none"></span>
+            <span class="material-symbols-outlined text-title-md text-light-on-primary pin-icon" aria-hidden="true">partly_cloudy_day</span>
+            <span>Huaraz</span>
+            <span class="pin-temp text-label-sm opacity-90 tabular-nums">16°</span>
+          </button>
+
+          <button type="button" data-pin="Recuay" onclick="selectPlace(&#39;Recuay&#39;)" class="map-pin absolute top-[62%] left-[64%] -translate-x-1/2 -translate-y-1/2 min-h-[32px] px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-sm inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface transition-all duration-300">
+            <span class="pin-halo hidden absolute -inset-1 rounded-full bg-lagoon-turquoise/35 animate-ping pointer-events-none"></span>
+            <span class="material-symbols-outlined text-title-md text-temp-cold pin-icon" aria-hidden="true">ac_unit</span>
+            <span>Recuay</span>
+            <span class="pin-temp hidden text-label-sm opacity-90 tabular-nums">12°</span>
+          </button>
+
+          <button type="button" data-pin="Chavín" onclick="selectPlace(&#39;Chavín&#39;)" class="map-pin absolute top-[30%] left-[78%] -translate-x-1/2 -translate-y-1/2 min-h-[32px] px-2.5 py-1 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-sm inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface transition-all duration-300">
+            <span class="pin-halo hidden absolute -inset-1 rounded-full bg-lagoon-turquoise/35 animate-ping pointer-events-none"></span>
+            <span class="material-symbols-outlined text-title-md text-mountain-blue pin-icon" aria-hidden="true">cloud</span>
+            <span>Chavín</span>
+            <span class="pin-temp hidden text-label-sm opacity-90 tabular-nums">13°</span>
+          </button>
+        </div>
+
+        <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface shadow-sm pointer-events-none inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-label-md text-light-primary" aria-hidden="true">3d_rotation</span>
+          <span>Vista 3D · Arrastra</span>
+        </span>
+
+        <button type="button" onclick="resetCamera3D()" class="absolute top-2.5 right-2.5 min-h-[32px] px-2.5 py-1 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 font-label text-label-sm text-light-primary dark:text-dark-primary shadow-sm inline-flex items-center gap-1 border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">zoom_out_map</span>
+          <span>Ver todo</span>
+        </button>
+
+        <!-- Vista previa amigable -->
+        <div class="absolute bottom-3 inset-x-3 px-3.5 py-2.5 rounded-lg bg-light-surface-container-lowest/95 dark:bg-dark-surface-container/95 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2.5 shadow-sm">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="selected-icon-wrap" class="w-9 h-9 rounded-lg bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center shrink-0">
+              <span id="selected-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">partly_cloudy_day</span>
+            </span>
+            <div class="min-w-0">
+              <p id="selected-name" class="font-headline text-title-md text-light-primary dark:text-dark-primary truncate">Huaraz · 3,052 metros</p>
+              <p id="selected-meta" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Ciudad andina · Cielo parcial</p>
+            </div>
+          </div>
+          <span id="selected-temp" class="px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-headline text-title-md tabular-nums shrink-0">16 °C</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buscador + GPS -->
+    <section class="px-5 flex flex-col gap-3">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+        <input id="search-input" type="search" oninput="filterPlaces()" placeholder="Buscar ciudad, distrito o comunidad…" class="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:outline-none focus:ring-2 focus:ring-light-primary">
+      </div>
+
+      <!-- Mensaje cuando no hay cobertura (visible si la búsqueda no coincide) -->
+      <div id="out-of-coverage" class="hidden p-4 rounded-xl bg-light-error-container text-light-on-error-container border border-light-error flex flex-col gap-2">
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">explore_off</span>
+          <div>
+            <p class="font-title text-title-md">Todavía no contamos con información del clima para tu ubicación</p>
+            <p class="font-body text-body-md mt-0.5">Actualmente WayraGo cubre la Cordillera Blanca y valles cercanos.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="resetSearch()" class="min-h-[40px] px-3.5 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">Ver zonas disponibles</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de localidades disponibles -->
+    <main class="px-5 flex-1 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Zonas disponibles
+        </h2>
+        <a href="../mis-lugares/MisLugares.html" class="font-label text-label-sm text-light-secondary dark:text-dark-primary underline underline-offset-4">
+          Mis lugares
+        </a>
+      </div>
+
+      <div id="places-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-xl border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <button type="button" data-place="Huaraz" onclick="selectPlace(&#39;Huaraz&#39;)" class="place-row min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-left bg-light-primary-container/40 dark:bg-dark-primary-container/40 transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">partly_cloudy_day</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Huaraz</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3,052 metros · Callejón de Huaylas</p>
+            </div>
+          </div>
+          <span class="font-headline text-title-lg text-light-primary dark:text-dark-primary tabular-nums shrink-0 whitespace-nowrap">16 °C</span>
+        </button>
+
+        <button type="button" data-place="Yungay" onclick="selectPlace(&#39;Yungay&#39;)" class="place-row min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-light-secondary-container dark:bg-dark-secondary-container text-light-secondary dark:text-dark-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">wb_sunny</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Yungay</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">2,458 metros · Valle interandino</p>
+            </div>
+          </div>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">18 °C</span>
+        </button>
+
+        <button type="button" data-place="Caraz" onclick="selectPlace(&#39;Caraz&#39;)" class="place-row min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-tertiary dark:text-dark-tertiary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">wb_sunny</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Caraz</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">2,256 metros · Zona agrícola</p>
+            </div>
+          </div>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">19 °C</span>
+        </button>
+
+        <button type="button" data-place="Recuay" onclick="selectPlace(&#39;Recuay&#39;)" class="place-row min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-light-surface-container dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">ac_unit</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Recuay</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3,394 metros · Zona alta</p>
+            </div>
+          </div>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">12 °C</span>
+        </button>
+
+        <button type="button" data-place="Chavín" onclick="selectPlace(&#39;Chavín&#39;)" class="place-row min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-lg bg-light-surface-container dark:bg-dark-surface-container-high text-light-secondary dark:text-dark-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">cloud</span>
+            </span>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Chavín</p>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3,137 metros · Vertiente oriental</p>
+            </div>
+          </div>
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">13 °C</span>
+        </button>
+      </div>
+
+      <a href="../inicio/Inicio.html" onclick="confirmPlace()" class="min-h-[56px] w-full px-6 py-3.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 shadow-sm">
+        <span>Ver clima de <span id="cta-place-name">Huaraz</span></span>
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+      </a>
+    </main>
+
+  </div>
+
+  <script>
+    const PLACES = {
+      'Huaraz': {
+        alt: '3,052 metros', temp: '16 °C', desc: 'Ciudad andina · Cielo parcial', icon: 'partly_cloudy_day', x: 52, y: 46, rx: 24, rz: -4, zoom: 1.52,
+        pois: [
+          { icon: 'school', label: 'Col. La Libertad', dx: -14, dy: -11, tone: 'bg-temp-warm text-white' },
+          { icon: 'church', label: 'Catedral', dx: 13, dy: -9, tone: 'bg-light-tertiary text-white' },
+          { icon: 'local_police', label: 'Comisaría', dx: -15, dy: 10, tone: 'bg-mountain-blue text-white' },
+          { icon: 'local_hospital', label: 'Hospital', dx: 14, dy: 11, tone: 'bg-light-secondary text-white' }
+        ]
+      },
+      'Yungay': {
+        alt: '2,458 metros', temp: '18 °C', desc: 'Pie de nevado · Brisa suave', icon: 'wb_sunny', x: 42, y: 34, rx: 27, rz: 6, zoom: 1.62,
+        pois: [
+          { icon: 'school', label: 'I.E. Santa Inés', dx: -14, dy: -10, tone: 'bg-temp-warm text-white' },
+          { icon: 'church', label: 'Santuario', dx: 13, dy: -9, tone: 'bg-light-tertiary text-white' },
+          { icon: 'local_police', label: 'Comisaría', dx: -13, dy: 11, tone: 'bg-mountain-blue text-white' },
+          { icon: 'park', label: 'Plaza de Armas', dx: 13, dy: 10, tone: 'bg-valley-green text-white' }
+        ]
+      },
+      'Caraz': {
+        alt: '2,256 metros', temp: '19 °C', desc: 'Valle templado · Soleado', icon: 'wb_sunny', x: 25, y: 20, rx: 23, rz: 10, zoom: 1.66,
+        pois: [
+          { icon: 'school', label: 'Col. 2 de Mayo', dx: 14, dy: -8, tone: 'bg-temp-warm text-white' },
+          { icon: 'church', label: 'Catedral Caraz', dx: -10, dy: 11, tone: 'bg-light-tertiary text-white' },
+          { icon: 'local_police', label: 'Comisaría', dx: 15, dy: 9, tone: 'bg-mountain-blue text-white' },
+          { icon: 'local_hospital', label: 'Hosp. San Juan', dx: -11, dy: -9, tone: 'bg-light-secondary text-white' }
+        ]
+      },
+      'Recuay': {
+        alt: '3,394 metros', temp: '12 °C', desc: 'Zona alta · Aire frío', icon: 'ac_unit', x: 64, y: 62, rx: 29, rz: -8, zoom: 1.60,
+        pois: [
+          { icon: 'school', label: 'I.E. Liberación', dx: -14, dy: -10, tone: 'bg-temp-warm text-white' },
+          { icon: 'church', label: 'Iglesia Matriz', dx: 13, dy: -9, tone: 'bg-light-tertiary text-white' },
+          { icon: 'local_police', label: 'Comisaría', dx: -13, dy: 10, tone: 'bg-mountain-blue text-white' },
+          { icon: 'storefront', label: 'Mercado', dx: 13, dy: 10, tone: 'bg-valley-green text-white' }
+        ]
+      },
+      'Chavín': {
+        alt: '3,137 metros', temp: '13 °C', desc: 'Vertiente oriental · Nublado', icon: 'cloud', x: 78, y: 30, rx: 26, rz: -11, zoom: 1.62,
+        pois: [
+          { icon: 'school', label: 'I.E. Izaguirre', dx: -15, dy: -10, tone: 'bg-temp-warm text-white' },
+          { icon: 'church', label: 'Iglesia Chavín', dx: -14, dy: 10, tone: 'bg-light-tertiary text-white' },
+          { icon: 'local_police', label: 'Puesto Policial', dx: 10, dy: 11, tone: 'bg-mountain-blue text-white' },
+          { icon: 'museum', label: 'Monumento', dx: 11, dy: -10, tone: 'bg-light-secondary text-white' }
+        ]
+      }
+    };
+
+    let currentPlace = 'Huaraz';
+    let cam = { rx: 24, rz: -4, zoom: 1.52, tx: -1.5, ty: 3 };
+
+    function renderPOIs(name) {
+      const layer = document.getElementById('poi-layer');
+      if (!layer) return;
+      if (!name || !PLACES[name]) {
+        layer.style.opacity = '0';
+        layer.innerHTML = '';
+        return;
+      }
+      const p = PLACES[name];
+      layer.style.opacity = '1';
+      layer.innerHTML = (p.pois || []).map((poi) => {
+        const left = Math.max(8, Math.min(92, p.x + poi.dx));
+        const top = Math.max(10, Math.min(82, p.y + poi.dy));
+        return `
+          <div class="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1" style="left:${left}%;top:${top}%;">
+            <span class="w-5 h-5 rounded-full ${poi.tone} shadow-sm inline-flex items-center justify-center border border-white/80 shrink-0">
+              <span class="material-symbols-outlined text-[12px]" aria-hidden="true">${poi.icon}</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-light-surface-container-lowest/90 text-light-on-surface font-label text-[10px] leading-none shadow-sm whitespace-nowrap">${poi.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyCamera(animate) {
+      const pl = document.getElementById('loc-3d-plane');
+      if (!pl) return;
+      pl.style.transition = animate ? 'transform 750ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      pl.style.transform = `rotateX(${cam.rx}deg) rotateZ(${cam.rz}deg) scale(${cam.zoom}) translate3d(${cam.tx}%, ${cam.ty}%, 0)`;
+    }
+
+    function flyToPlace(name) {
+      const p = PLACES[name];
+      if (!p) return;
+      cam.rx = p.rx;
+      cam.rz = p.rz;
+      cam.zoom = p.zoom;
+      cam.tx = Math.max(-22, Math.min(22, (50 - p.x) * 0.78));
+      cam.ty = Math.max(-20, Math.min(20, (50 - p.y) * 0.72));
+      applyCamera(true);
+    }
+
+    function resetCamera3D() {
+      cam = { rx: 18, rz: 0, zoom: 1.12, tx: 0, ty: 0 };
+      renderPOIs(null);
+      applyCamera(true);
+    }
+
+    function selectPlace(name) {
+      const p = PLACES[name];
+      if (!p) return;
+      currentPlace = name;
+      document.getElementById('selected-name').textContent = name + ' · ' + p.alt;
+      document.getElementById('selected-meta').textContent = p.desc;
+      document.getElementById('selected-temp').textContent = p.temp;
+      document.getElementById('selected-icon').textContent = p.icon;
+      document.getElementById('cta-place-name').textContent = name;
+
+      // Actualizar pines dinámicos en el mapa 3D
+      document.querySelectorAll('.map-pin').forEach((pin) => {
+        const active = pin.dataset.pin === name;
+        const halo = pin.querySelector('.pin-halo');
+        const temp = pin.querySelector('.pin-temp');
+        const icon = pin.querySelector('.pin-icon');
+        if (active) {
+          pin.classList.remove('bg-light-surface-container-lowest/95', 'border', 'border-light-outline-variant', 'text-light-on-surface', 'shadow-sm');
+          pin.classList.add('bg-light-primary', 'text-light-on-primary', 'shadow-md', 'scale-110', 'z-10');
+          if (halo) halo.classList.remove('hidden');
+          if (temp) temp.classList.remove('hidden');
+          if (icon) icon.classList.add('animate-pulse');
+        } else {
+          pin.classList.remove('bg-light-primary', 'text-light-on-primary', 'shadow-md', 'scale-110', 'z-10');
+          pin.classList.add('bg-light-surface-container-lowest/95', 'border', 'border-light-outline-variant', 'text-light-on-surface', 'shadow-sm');
+          if (halo) halo.classList.add('hidden');
+          if (temp) temp.classList.add('hidden');
+          if (icon) icon.classList.remove('animate-pulse');
+        }
+      });
+
+      // Actualizar fila activa en la lista
+      document.querySelectorAll('.place-row').forEach((row) => {
+        const active = row.dataset.place === name;
+        row.classList.toggle('bg-light-primary-container/40', active);
+        row.classList.toggle('dark:bg-dark-primary-container/40', active);
+      });
+
+      renderPOIs(name);
+      flyToPlace(name);
+    }
+
+    renderPOIs('Huaraz');
+
+    function filterPlaces() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      let matches = 0;
+      document.querySelectorAll('.place-row').forEach((row) => {
+        const show = row.textContent.toLowerCase().includes(q);
+        row.style.display = show ? 'flex' : 'none';
+        if (show) matches++;
+      });
+      document.getElementById('out-of-coverage').classList.toggle('hidden', matches > 0 || q === '');
+    }
+
+    function resetSearch() {
+      document.getElementById('search-input').value = '';
+      filterPlaces();
+    }
+
+    function confirmPlace() {
+      try {
+        localStorage.setItem('wayrago_onboarded', 'true');
+        localStorage.setItem('wayrago_place', currentPlace);
+      } catch (e) {}
+    }
+
+    (function () {
+      try {
+        if (localStorage.getItem('wayrago_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+
+    (function init3D() {
+      const st = document.getElementById('loc-3d-stage');
+      let d = false, lx = 0, ly = 0;
+      st.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        d = true; lx = e.clientX; ly = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { d = false; });
+      window.addEventListener('pointermove', e => {
+        if (!d) return;
+        cam.rz = Math.max(-25, Math.min(25, cam.rz + (e.clientX - lx) * 0.2));
+        cam.rx = Math.max(5, Math.min(38, cam.rx - (e.clientY - ly) * 0.2));
+        lx = e.clientX; ly = e.clientY;
+        applyCamera(false);
+      });
+    })();
+  </script>
+
+<script id="wayrago-nav-fx">
+document.addEventListener("click", function(e) {
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  document.body.classList.add("wg-leaving");
+  setTimeout(() => { window.location.href = href; }, 170);
+});
+</script>
+
+
+</body></html>

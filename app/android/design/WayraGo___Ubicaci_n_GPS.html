@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WayraGo — Ubicación GPS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="58165abd6353a934===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mountain-blue': '#1E4635',
+        'lagoon-turquoise': '#1B7A7E',
+        'valley-green': '#487C53',
+        'crop-green': '#9ABF78',
+        'glacier-white': '#F3F2EC',
+        'earth-ochre': '#9E6B43',
+        'temp-very-cold': '#1D4ED8',
+        'on-temp-very-cold': '#FFFFFF',
+        'temp-cold': '#38BDF8',
+        'on-temp-cold': '#0F1B16',
+        'temp-mild': '#487C53',
+        'on-temp-mild': '#FFFFFF',
+        'temp-warm': '#EAB308',
+        'on-temp-warm': '#0F1B16',
+        'temp-high': '#F97316',
+        'on-temp-high': '#0F1B16',
+        'temp-hot': '#DC2626',
+        'on-temp-hot': '#FFFFFF',
+        'light-primary': '#1E4635',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8EAE0',
+        'light-on-primary-container': '#122C21',
+        'light-secondary': '#1B7A7E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6EEEE',
+        'light-on-secondary-container': '#0E3F42',
+        'light-tertiary': '#8C5D38',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F2E5D8',
+        'light-on-tertiary-container': '#3A2311',
+        'light-error': '#C8372D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE7E5',
+        'light-on-error-container': '#7A1C15',
+        'light-background': '#F3F2EC',
+        'light-on-background': '#182720',
+        'light-surface': '#F3F2EC',
+        'light-surface-container-lowest': '#FAF9F5',
+        'light-surface-container-low': '#ECEBE3',
+        'light-surface-container': '#E3E1D7',
+        'light-surface-container-high': '#D8D6CA',
+        'light-surface-container-highest': '#CCC9BC',
+        'light-on-surface': '#182720',
+        'light-on-surface-variant': '#495B52',
+        'light-outline': '#78887F',
+        'light-outline-variant': '#D1CFC4',
+        'dark-primary': '#7EC89E',
+        'dark-on-primary': '#0E2419',
+        'dark-primary-container': '#1E4635',
+        'dark-on-primary-container': '#D8EAE0',
+        'dark-secondary': '#64C4C8',
+        'dark-on-secondary': '#0A2426',
+        'dark-secondary-container': '#173C3E',
+        'dark-on-secondary-container': '#D6EEEE',
+        'dark-tertiary': '#D4A373',
+        'dark-on-tertiary': '#2B1B0E',
+        'dark-tertiary-container': '#422C1A',
+        'dark-on-tertiary-container': '#F2E5D8',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#3B0D0A',
+        'dark-error-container': '#5C1B16',
+        'dark-on-error-container': '#FDE7E5',
+        'dark-background': '#0F1B16',
+        'dark-on-background': '#F2F4EE',
+        'dark-surface': '#0F1B16',
+        'dark-surface-container-lowest': '#0A130F',
+        'dark-surface-container-low': '#162620',
+        'dark-surface-container': '#1D3129',
+        'dark-surface-container-high': '#243D33',
+        'dark-surface-container-highest': '#2D4A3E',
+        'dark-on-surface': '#F2F4EE',
+        'dark-on-surface-variant': '#B5C4BC',
+        'dark-outline': '#5F7268',
+        'dark-outline-variant': '#2C4237',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'phase-superres': '600ms',
+        'phase-tilt-3d': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'phase-superres': '200ms',
+        'phase-tilt-3d': '300ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'phase-superres': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'phase-tilt-3d': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes radar-pulse {
+      0% { transform: scale(0.8); opacity: 0.7; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    @keyframes wari-look {
+      0%, 100% { transform: translateX(0px); }
+      35% { transform: translateX(-3px); }
+      70% { transform: translateX(3px); }
+    }
+    .radar-ring { animation: radar-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .wari-eyes { animation: wari-look 2.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .radar-ring, .wari-eyes { animation: none !important; }
+    }
+  </style>
+<style id="wayrago-transitions">
+@view-transition { navigation: auto; }
+@keyframes wgSlideIn { from { transform: translateY(8px); } to { transform: translateY(0); } }
+body { animation: wgSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+body.wg-leaving { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { body { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-background dark:bg-dark-background flex flex-col justify-between pb-8">
+
+    <!-- Cabecera contextual -->
+    <header class="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
+      <a href="../bienvenida/Bienvenida.html" aria-label="Volver a Bienvenida" class="w-12 h-12 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface shrink-0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Paso 2 de 2</span>
+      <button type="button" onclick="toggleTheme()" aria-label="Cambiar tema claro u oscuro" class="w-12 h-12 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center text-light-primary dark:text-dark-primary shrink-0">
+        <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="px-5 flex-1 flex flex-col justify-between gap-6">
+
+      <!-- Mapa 3D interactivo y realista con Wari buscando ubicación -->
+      <section id="gps-3d-stage" class="relative w-full h-[260px] rounded-xl overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing touch-none" style="perspective: 850px;">
+        <div id="gps-3d-plane" class="absolute inset-0 transition-transform duration-200" style="transform: rotateX(20deg) scale(1.14);">
+          <img id="gps-map-img" src="https://lh3.googleusercontent.com/aida/ALJJyrB1iZMJzh_IpQVq9KEJ8qUgR1UniKZeLMJajraqcypquWF9sP29WA7maxRQnJJmKhQBSvIM7pWGibwqq-xQhRPSQr6k8ncMwXLhCF8ipafUpvVEafkxmXYhLAaKdUrC-kNRu-ECnC3oMNWkPScZxJKVZ6DPNjOI5alLntczwJsWmXWvYsxh0-dcO1L0kYD5qCBRsaa5we95zxTqkEdQvAajRQOozTmSc0csyqV9nXOz0qzIERBZHypnAirPTg" alt="Mapa 3D realista de la Cordillera Blanca" class="w-full h-full object-cover object-center select-none pointer-events-none" data-stitch-original-src="9fbaf2f239cbd518===../../images/wayrago_terrain_3d.jpg">
+        </div>
+        <div class="absolute inset-0 bg-mountain-blue/15 pointer-events-none"></div>
+
+        <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-light-surface-container-lowest/90 dark:bg-dark-surface-container/90 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface shadow-sm pointer-events-none">Mapa 3D · Arrastra para explorar</span>
+
+        <!-- Ondas de ubicación + Wari -->
+        <div class="relative z-10 flex flex-col items-center justify-center pointer-events-none">
+          <div class="relative w-24 h-24 flex items-center justify-center">
+            <span class="absolute inset-0 rounded-full border-2 border-lagoon-turquoise radar-ring"></span>
+            <div class="w-16 h-16 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-light-primary dark:border-dark-primary shadow-md flex items-center justify-center">
+              <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" aria-label="Wari buscando ubicación">
+                <line x1="32" y1="8" x2="32" y2="15" stroke="#1B7A7E" stroke-width="3" stroke-linecap="round"></line>
+                <circle cx="32" cy="7" r="3" fill="#1B7A7E"></circle>
+                <rect x="16" y="15" width="32" height="22" rx="9" fill="#FAF9F5" stroke="#1E4635" stroke-width="2.5"></rect>
+                <rect x="21" y="20" width="22" height="11" rx="5" fill="#1E4635"></rect>
+                <g class="wari-eyes">
+                  <circle cx="27" cy="25.5" r="2.3" fill="#64C4C8"></circle>
+                  <circle cx="37" cy="25.5" r="2.3" fill="#64C4C8"></circle>
+                </g>
+                <rect x="20" y="39" width="24" height="14" rx="6" fill="#FAF9F5" stroke="#1E4635" stroke-width="2.5"></rect>
+                <circle cx="32" cy="46" r="3" fill="#1B7A7E"></circle>
+              </svg>
+            </div>
+          </div>
+          <span id="gps-step-badge" class="mt-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container/95 border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-primary dark:text-dark-primary shadow-sm">
+            Listo para ubicarte
+          </span>
+        </div>
+      </section>
+
+      <!-- Explicación clara y respetuosa -->
+      <section class="flex flex-col gap-3">
+        <h1 class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance">
+          Tu clima empieza en tu ubicación
+        </h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Permite que WayraGo encuentre tu ubicación para mostrarte cómo está el clima cerca de ti.
+        </p>
+
+        <!-- Nota de privacidad transparente -->
+        <div class="p-3.5 rounded-lg bg-light-primary-container/60 dark:bg-dark-primary-container/60 border border-light-outline-variant dark:border-dark-outline-variant flex items-start gap-3">
+          <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">shield</span>
+          <p class="font-body text-body-md text-light-on-primary-container dark:text-dark-on-primary-container">
+            Solo usamos tu ubicación mientras consultas la aplicación. No pedimos nombre, correo ni registro.
+          </p>
+        </div>
+
+        <!-- Estado opcional de GPS desactivado (oculto por defecto) -->
+        <div id="gps-off-alert" role="alert" class="hidden p-3.5 rounded-lg bg-light-error-container text-light-on-error-container border border-light-error flex items-start gap-3">
+          <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">location_off</span>
+          <div>
+            <p class="font-title text-title-md">GPS desactivado o permiso rechazado</p>
+            <p class="font-body text-body-md">No te preocupes, puedes elegir tu localidad manualmente en el mapa.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Botones de acción -->
+      <section class="flex flex-col gap-3">
+        <button id="btn-find-gps" type="button" onclick="startLocationSequence()" class="min-h-[56px] w-full px-6 py-3.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 shadow-sm">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">my_location</span>
+          <span>Encontrar mi ubicación</span>
+        </button>
+
+        <a href="../seleccion-localidad/SeleccionLocalidad.html" class="min-h-[52px] w-full px-6 py-3 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">edit_location_alt</span>
+          <span>Elegir mi ubicación manualmente</span>
+        </a>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      try { localStorage.setItem('wayrago_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function startLocationSequence() {
+      const badge = document.getElementById('gps-step-badge');
+      const mapImg = document.getElementById('gps-map-img');
+      const btn = document.getElementById('btn-find-gps');
+      btn.disabled = true;
+
+      const steps = [
+        { msg: "Buscando tu ubicación…", scale: "scale(1.1)" },
+        { msg: "Encontramos tu zona · Huaraz", scale: "scale(1.25)" },
+        { msg: "Obteniendo información del clima…", scale: "scale(1.35)" },
+        { msg: "Todo listo", scale: "scale(1.45)" }
+      ];
+
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          badge.textContent = step.msg;
+          mapImg.style.transform = step.scale;
+          if (idx === steps.length - 1) {
+            try {
+              localStorage.setItem('wayrago_onboarded', 'true');
+              localStorage.setItem('wayrago_place', 'Huaraz');
+            } catch (e) {}
+            setTimeout(() => {
+              window.location.href = '../inicio/Inicio.html';
+            }, 450);
+          }
+        }, idx * 700);
+      });
+    }
+
+    (function () {
+      try {
+        if (localStorage.getItem('wayrago_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.getElementById('theme-icon').textContent = 'light_mode';
+        }
+      } catch (e) {}
+    })();
+
+    (function init3D() {
+      const st = document.getElementById('gps-3d-stage'), pl = document.getElementById('gps-3d-plane');
+      let d = false, lx = 0, ly = 0, rx = 20, rz = 0;
+      st.addEventListener('pointerdown', e => { d = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener('pointerup', () => { d = false; });
+      window.addEventListener('pointermove', e => {
+        if (!d) return;
+        rz = Math.max(-25, Math.min(25, rz + (e.clientX - lx) * 0.2));
+        rx = Math.max(5, Math.min(38, rx - (e.clientY - ly) * 0.2));
+        lx = e.clientX; ly = e.clientY;
+        pl.style.transform = `rotateX(${rx}deg) rotateZ(${rz}deg) scale(1.14)`;
+      });
+    })();
+  </script>
+
+<script id="wayrago-nav-fx">
+document.addEventListener("click", function(e) {
+  const a = e.target.closest("a[href]");
+  if (!a) return;
+  const href = a.getAttribute("href");
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  e.preventDefault();
+  document.body.classList.add("wg-leaving");
+  setTimeout(() => { window.location.href = href; }, 170);
+});
+</script>
+
+
+</body></html>

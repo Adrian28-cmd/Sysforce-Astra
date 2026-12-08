@@ -1,0 +1,6 @@
+{
+  "name": "WayraGo",
+  "description": "El clima de tu zona en la Cordillera Blanca, claro y cercano.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
