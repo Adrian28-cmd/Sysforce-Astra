@@ -5,6 +5,9 @@ data/*
 !/models/refinamiento_campos.npz
 !/models/refinamiento_temperatura_local.npz
 *.csv
+# Envios de Kaggle verificados
+!/train/submissions/submission_pucp_campos.csv
+!/train/submissions/submission_pucp_temperatura_local.csv
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz

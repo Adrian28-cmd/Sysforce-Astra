@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Entrenamiento y envíos a Kaggle
 
 Desde la raíz del repositorio, instala las dependencias con Python 3.12.
@@ -25,6 +24,16 @@ El script carga `models/refinamiento_temperatura_local.npz` y genera `submission
 
 Si tienes el CSV de Campos que evaluó Kaggle, pásalo por `--base` para reproducir el envío de Temperatura local. Verificamos que tanto el reentrenamiento como la carga del checkpoint produjeron el mismo CSV byte por byte a partir de esa base. El resultado conserva las 646 800 filas y su orden. Al volver a ejecutar Campos en otro entorno, sus predicciones pueden variar por diferencias numéricas entre bibliotecas.
 
+## CSV verificados
+
+- [submission_pucp_campos.csv](submissions/submission_pucp_campos.csv)
+- [submission_pucp_temperatura_local.csv](submissions/submission_pucp_temperatura_local.csv)
+
+Cada archivo contiene 646 800 predicciones en el orden de la plantilla. GitHub permite descargar el CSV íntegro desde **Download raw file**. La vista de tabla de GitHub solo admite hasta 512 KB. [Documentación de GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files#rendering-csv-and-tsv-data).
+
+Ejecuta el entrenamiento fuera del servidor de producción. Los archivos oficiales se descargan desde Kaggle y se conservan en `data/` de forma local.
+
+
 ## Predicción con una serie GFS nueva
 
 ```bash
@@ -34,26 +43,10 @@ python train/submission_pucp.py --gfs serie_gfs.npz --datos data --salida predic
 El argumento `--gfs` carga los pesos de `models/`. En `data/` se necesitan `train.npz` y `static.npz` oficiales para las etapas de calibración y la geometría. La serie nueva puede tener una cantidad variable de horas y se entrega en un archivo NPZ con estas dos claves.
 
 | Clave | Formato |
-=======
-# Reproducción de los envíos de Sysforce-Astra
-
-El notebook `submission_notebook.ipynb` reproduce las dos variantes del equipo a partir de los datos oficiales de la competencia.
-
-| Variante | CSV que genera el notebook |
->>>>>>> 03cb3b099b973056eac4f9173920f2014c134dc7
 | --- | --- |
-| Último Intento | `submission.csv` |
-| Valles y Exposición | `submission_pucp_valles_exposicion.csv` |
+| `X` | Matriz `(N, 17, 13, 4)` con humedad relativa (%), temperatura (K), viento hacia el este y hacia el norte (m/s), en ese orden. Usa la malla GFS definida en `static.npz`, con la primera fila al norte y la primera columna al oeste. |
+| `times` | Una cadena UTC `YYYYMMDDHH` por mapa, en orden cronológico, con fechas posteriores al último dato de entrenamiento. |
 
-Este flujo sirve para reproducir/entrenar fuera del servidor y generar CSV de submission. No forma parte del proceso de instalación Android ni debe ejecutarse en el servidor Sysforce de producción. Coloca los archivos oficiales en `data/` o configura el acceso a la competencia en Kaggle para que el notebook los descargue.
+Si ya tienes las matrices, puedes guardar el archivo con `np.savez_compressed("serie_gfs.npz", X=X, times=times)`. El proyecto también incluye `app.gfs_forecast.get_gfs_forecast` para descargar GFS reciente y generar el mismo archivo con `cache_path="serie_gfs.npz"`.
 
-Para reproducir el entrenamiento desde la raíz del repositorio, usa Python 3.12 y ejecuta:
-
-```bash
-pip install -r train/requirements.txt
-python train/submission_pucp.py --datos data --salidas train/reproducido --pesos models
-```
-
-La ejecución reconstruye las ramas compartidas una vez y genera los dos CSV con los IDs y las columnas de la plantilla oficial. Conserva las semillas y la configuración de los modelos originales. Los checkpoints exportados se describen en [models/README.md](../models/README.md).
-
-Las copias locales en `train/submissions/` conservan el contenido de los CSV originales. Git ignora los CSV y los archivos de datos. La reconstrucción de Valles y Exposición desde los datos oficiales puede diferir ligeramente de su CSV original porque el envío original utilizó un CSV intermedio de Ajuste Fino.
+Incluye el día UTC completo cuando esté disponible. Las horas intermedias dan contexto al modelo. El CSV contiene una fila por celda de la malla WRF de 70 × 35 para cada hora disponible divisible por tres. La primera fila de esa malla está al sur. Usa las series externas para pronósticos del producto. Para reproducir el envío de la competencia, ejecuta el script con los archivos oficiales y omite `--gfs`.

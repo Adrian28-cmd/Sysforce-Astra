@@ -9,4 +9,4 @@ Campos combina las tres redes, los árboles LightGBM y sus regresiones de interp
 
 Temperatura local entrena una regresión por celda y por hora UTC a partir del GFS, de la temperatura suavizada y de los gradientes espaciales de temperatura y vapor. Su checkpoint contiene las medias, escalas, interceptos y coeficientes. Durante la inferencia aplica una mezcla de 0.15 con la temperatura de Campos. Para aplicar el checkpoint usa el CSV de Campos como entrada.
 
-[Comandos para reproducir ambos envíos](../train/README.md). Los checkpoints contienen parámetros aprendidos. Los datos oficiales y los CSV de envío se gestionan en la copia local.
+[Comandos para reproducir ambos envíos](../train/README.md). Los checkpoints contienen parámetros aprendidos. Los datos oficiales se conservan en la copia local. Los dos envíos verificados están en [train/submissions/](../train/submissions/).

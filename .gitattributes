@@ -1,2 +1,6 @@
 data/*.npz filter=lfs diff=lfs merge=lfs -text
 data/sample_submission.csv filter=lfs diff=lfs merge=lfs -text
+
+# Mantiene las huellas de los dos archivos al descargarlos o clonar el repositorio.
+train/submissions/submission_pucp_campos.csv -text
+train/submissions/submission_pucp_temperatura_local.csv -text
