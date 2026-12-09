@@ -1,21 +1,28 @@
-# Entrenamiento del ensamble Campos
+# Entrenamiento y envíos a Kaggle
 
-Usa Python 3.12 y ejecuta desde la raíz del repositorio.
+Desde la raíz del repositorio, instala las dependencias con Python 3.12.
 
 ```bash
 python -m pip install -r requirements.txt
-python train/submission_pucp.py
 ```
 
-El entrenamiento genera `submission.csv` con las 646 800 filas en el orden oficial y guarda los pesos en `models/`. Busca los datos primero en `/data` y luego en la carpeta `data/` del proyecto o en la entrada de Kaggle. Si no encuentra una copia con la ruta predeterminada, descarga los datos de la competencia.
-
-Puedes cambiar `CARPETA_DATOS` al comienzo del script o indicar la ruta al ejecutarlo.
+## Campos
 
 ```bash
-python train/submission_pucp.py --datos "/ruta/a/la/data" --salida train/submissions/submission.csv
+python train/submission_pucp.py --datos data --salida submission_pucp_campos.csv
 ```
 
-Para reproducir el entrenamiento en Kaggle o Colab ejecuta [submission_notebook.ipynb](submission_notebook.ipynb). Si Kaggle solicita autenticación, acepta las reglas con tu cuenta y habilita `KAGGLE_API_TOKEN` como secreto de Colab.
+El entrenamiento guarda los pesos del ensamble en `models/`. Usa `--preentrenado` si quieres cargar los parámetros guardados. Cambia `CARPETA_DATOS` al inicio del script o indica otra carpeta con `--datos`. La ruta predeterminada es `/data` y el script también busca la carpeta `data/` del repositorio. [Notebook para Kaggle o Colab](submission_notebook.ipynb).
+
+## Temperatura local
+
+```bash
+python train/submission_temperatura.py --datos data --base submission_pucp_campos.csv
+```
+
+El script carga `models/refinamiento_temperatura_local.npz` y genera `submission_pucp_temperatura_local.csv`. Añade `--entrenar` para volver a ajustar y exportar el checkpoint con los datos oficiales. También puedes pasar `--pesos` y `--salida` para utilizar otras rutas.
+
+Si tienes el CSV de Campos que evaluó Kaggle, pásalo por `--base` para reproducir el envío de Temperatura local. Verificamos que tanto el reentrenamiento como la carga del checkpoint produjeron el mismo CSV byte por byte a partir de esa base. El resultado conserva las 646 800 filas y su orden. Al volver a ejecutar Campos en otro entorno, sus predicciones pueden variar por diferencias numéricas entre bibliotecas.
 
 ## Predicción con una serie GFS nueva
 

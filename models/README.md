@@ -1,15 +1,12 @@
-# Pesos del ensamble Campos
+# Modelos de Sysforce-Astra
 
-| Archivos | Parámetros |
-| --- | --- |
-| `refinamiento_cnn.pt`, `ciclo_diario.pt`, `relieve_recurrente.pt` | Pesos de las tres redes compartidas por el ensamble |
-| `lgb_relieve_balance_*.txt` | Árboles LightGBM por configuración y variable |
-| `refinamiento_campos.npz` | Coeficientes, medias y escalas ajustados para la interpolación inicial, el detalle espacial y las transiciones de tres horas |
+| Modelo | Pesos | Entrenamiento y generación del envío |
+| --- | --- | --- |
+| Campos | `refinamiento_cnn.pt`, `ciclo_diario.pt`, `relieve_recurrente.pt`, `lgb_relieve_balance_*.txt` y `refinamiento_campos.npz` | [train/submission_pucp.py](../train/submission_pucp.py) |
+| Temperatura local | Pesos de Campos y `refinamiento_temperatura_local.npz` | [train/submission_temperatura.py](../train/submission_temperatura.py) |
 
-Carga estos pesos y genera el envío con los datos oficiales.
+Campos combina las tres redes, los árboles LightGBM y sus regresiones de interpolación inicial, detalle espacial y transiciones de tres horas. El modo `--preentrenado` carga los checkpoints y reconstruye las climatologías, los núcleos de regresión y las referencias históricas fuera de muestra con los datos oficiales.
 
-```bash
-python train/submission_pucp.py --preentrenado --pesos models --salida submission.csv
-```
+Temperatura local entrena una regresión por celda y por hora UTC a partir del GFS, de la temperatura suavizada y de los gradientes espaciales de temperatura y vapor. Su checkpoint contiene las medias, escalas, interceptos y coeficientes. Durante la inferencia aplica una mezcla de 0.15 con la temperatura de Campos. Para aplicar el checkpoint usa el CSV de Campos como entrada.
 
-El ensamble híbrido reconstruye sus climatologías, núcleos de regresión y calibraciones a partir de los archivos oficiales. En el modo `--preentrenado` todavía se recalculan las referencias históricas fuera de muestra, incluidas sus CNN de validación. El refinamiento Campos aplica sus parámetros guardados a las predicciones del ensamble base. Los archivos guardan parámetros aprendidos y excluyen el estado de los optimizadores.
+[Comandos para reproducir ambos envíos](../train/README.md). Los checkpoints contienen parámetros aprendidos. Los datos oficiales y los CSV de envío se gestionan en la copia local.

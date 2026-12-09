@@ -55,14 +55,15 @@ unzip hackathon-ia-pucp-2026.zip -d data/
 - `times` en formato `YYYYMMDDHH` y en **UTC** (hora de Perú = UTC − 5).
 - Valida con un corte temporal (por ejemplo, las últimas 2 semanas de junio). **Nunca** con un split aleatorio.
 
-## 2. Entrena el ensamble Campos
+## 2. Reproduce Campos y Temperatura local
 
 ```bash
 python -m pip install -r requirements.txt
-python train/submission_pucp.py
+python train/submission_pucp.py --datos data --salida submission_pucp_campos.csv
+python train/submission_temperatura.py --datos data --base submission_pucp_campos.csv
 ```
 
-El script genera `submission.csv` y guarda los pesos en `models/`. La carpeta predeterminada es `/data`. Para usar otra ubicación, indica `--datos RUTA`. Consulta [la guía de entrenamiento](train/README.md) y el [notebook de Kaggle o Colab](train/submission_notebook.ipynb).
+Los dos scripts generan sus propios CSV en el orden de la plantilla oficial. Los parámetros están en `models/`. Consulta la [guía de entrenamiento](train/README.md) para cargar los pesos guardados o cambiar la carpeta de datos.
 
 ## 3. Construye tu producto (`app/`)
 
