@@ -23,7 +23,8 @@ Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el start
 ├── requirements.txt
 ├── data/                   ← aquí bajas la data de Kaggle (no se sube a GitHub)
 ├── train/
-│   └── starter_notebook.ipynb   ← de la data oficial al submission.csv (score ≈ 0.40)
+│   ├── submission_notebook.ipynb
+│   └── submission_pucp.py
 ├── models/                 ← pesos de tu modelo final
 └── app/                    ← tu producto
     ├── gfs_forecast.py     ← descarga el pronóstico GFS en el formato de tu modelo
@@ -54,17 +55,14 @@ unzip hackathon-ia-pucp-2026.zip -d data/
 - `times` en formato `YYYYMMDDHH` y en **UTC** (hora de Perú = UTC − 5).
 - Valida con un corte temporal (por ejemplo, las últimas 2 semanas de junio). **Nunca** con un split aleatorio.
 
-## 2. Entrena tu modelo (`train/`)
+## 2. Entrena el ensamble Campos
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-jupyter notebook train/starter_notebook.ipynb
+python -m pip install -r requirements.txt
+python train/submission_pucp.py
 ```
 
-El starter carga la data de `data/`, valida con la métrica oficial, entrena una CNN chica con el relieve, genera `submission.csv` y guarda los pesos en `models/modelo.pt`. También corre en Kaggle (pestaña *Code* de la competencia, con *GPU T4*) o en Google Colab.
-
-Úsalo como punto de partida: tu versión final debe quedar en `train/` como un **notebook reproducible** que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final.
+El script genera `submission.csv` y guarda los pesos en `models/`. La carpeta predeterminada es `/data`. Para usar otra ubicación, indica `--datos RUTA`. Consulta [la guía de entrenamiento](train/README.md) y el [notebook de Kaggle o Colab](train/submission_notebook.ipynb).
 
 ## 3. Construye tu producto (`app/`)
 

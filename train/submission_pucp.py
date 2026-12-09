@@ -1,64 +1,68 @@
-"""Reproduce Último Intento y Valles y Exposición para Sysforce-Astra."""
-
+"""Entrenamiento e inferencia del ensamble Campos para Sysforce-Astra."""
 import argparse
 import os
-import sys
 from pathlib import Path
 
+# Cambia este valor antes de ejecutar la celda o pasa la ruta mediante --datos.
+CARPETA_DATOS = "/data"
+ARCHIVOS = ("train.npz", "test.npz", "static.npz", "sample_submission.csv")
+COMPETENCIA = "hackathon-ia-pucp-2026"
+RUTA_PESOS = None
+USAR_PESOS = False
 
-OUTPUT_NAME = 'submission_pucp_ultimo_intento.csv'
+def descargar_datos():
+    import kagglehub
 
-REFERENCE_SOURCE = r'''
-# %% Hackathon IA PUCP 2026 · Operador de ciclo diario GFS → WRF
-# Ejecuta esta celda completa. Coloca los datos oficiales en /content/data o fija su carpeta.
-# Deja VALIDAR_CORTES en False para entrenar y generar el CSV directamente.
-import os
-from pathlib import Path
-import importlib.util
-import subprocess
-import sys
+    print('Descargando los datos oficiales de Kaggle…', flush=True)
+    try:
+        carpeta = Path(kagglehub.competition_download(COMPETENCIA))
+    except Exception as error:
+        raise RuntimeError('Falló la descarga. Revisa la conexión, acepta las reglas de '
+                           'hackathon-ia-pucp-2026 en Kaggle y habilita KAGGLE_API_TOKEN '
+                           'en los secretos de Colab.') from error
+    for archivo in carpeta.rglob('train.npz'):
+        if all((archivo.parent / nombre).is_file() for nombre in
+               ('test.npz','static.npz','sample_submission.csv')):
+            return archivo.parent
+    raise FileNotFoundError('La descarga de Kaggle no contiene los cuatro archivos oficiales juntos.')
 
-# Puedes subir el CSV de 0.50211 con su nombre original a /content/data.
-CSV_BASE_050211 = os.environ.get("PUCP_BASE_050211") or None
-CARPETA_DATOS = os.environ.get("PUCP_DATA_DIR") or None
-CARPETA_SALIDA = os.environ.get("PUCP_OUT_DIR") or ("/content" if Path("/content").is_dir() else ".")
-# Opcional: usa el CSV anterior (0.49704) para evitar volver a entrenar el ensamble de referencia.
-CSV_BASE_049704 = os.environ.get("PUCP_BASE_CSV") or None
-VALIDAR_CORTES = os.environ.get("PUCP_VALIDAR") == "1"
-HILOS_CPU = max(1, min(4, os.cpu_count() or 1))
-
-def preparar_dependencias():
-    paquetes = [name for name in DEPENDENCIAS if importlib.util.find_spec(name) is None]
-    if paquetes:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", *paquetes])
-
-DEPENDENCIAS = ['scipy', 'threadpoolctl', 'lightgbm']
-preparar_dependencias()
 
 import math
-from pathlib import Path
+
 from dataclasses import dataclass
-from time import perf_counter
+
 from typing import NamedTuple
 
 import numpy as np
+
 import pandas as pd
+
 import torch
+
 from torch import nn
+
 from torch.nn import functional as F
 
-SLUG = "hackathon-ia-pucp-2026"
 HALF_LIFE_DAYS = 30
+
 NEURAL_EPOCHS = 7
+
 V_L2 = 0.90
+
 V_STRENGTH = 0.50
+
 V_PEAK_UTC = 21
+
 GAP_HOURS = 24
+
 COLS = ["RH", "T", "U", "V"]
+
 REF = torch.tensor([25.360, 2.0652, 2.6776, 2.0876])
+
 SCALE = REF.reshape(1, 4, 1, 1)
+
 device = torch.device("cpu")
-FILES = ("train.npz", "test.npz", "static.npz", "sample_submission.csv")
+
 CUTS = (
     ("Abril", "2024041000", "2024042400", .80),
     ("Mayo 1–15", "2024050100", "2024051600", .80),
@@ -67,27 +71,26 @@ CUTS = (
     ("Junio 16–30", "2024061600", "2024070100", 1.60),
 )
 
+def leer_serie_gfs(archivo):
+    """Lee mapas GFS ya alineados a la malla de la competencia."""
+    with np.load(archivo, allow_pickle=False) as serie:
+        if not {'X', 'times'}.issubset(serie.files):
+            raise ValueError("El NPZ de GFS debe incluir las claves X y times.")
+        mapas = serie['X'].astype(np.float32)
+        fechas = serie['times'].astype(str)
+    if mapas.ndim != 4 or mapas.shape[1:] != (17, 13, 4) or not len(mapas):
+        raise ValueError("X debe tener forma (horas, 17, 13, 4) y al menos una hora.")
+    if fechas.shape != (len(mapas),) or not all(len(t) == 10 and t.isascii() and t.isdecimal() for t in fechas):
+        raise ValueError("times debe tener una fecha UTC YYYYMMDDHH por mapa.")
+    tiempos = pd.to_datetime(fechas, format="%Y%m%d%H")
+    if not tiempos.is_unique or not tiempos.is_monotonic_increasing:
+        raise ValueError("Ordena las horas UTC de menor a mayor y elimina duplicados.")
+    if not np.isfinite(mapas).all():
+        raise ValueError("X contiene valores faltantes o no finitos.")
+    return mapas, fechas, tiempos
 
-def find_data(user_path):
-    if user_path is not None:
-        candidates = [user_path]
-    else:
-        candidates = [Path("data"), Path("."), Path("/content/data"),
-                      Path(f"/kaggle/input/competitions/{SLUG}"), Path(f"/kaggle/input/{SLUG}")]
-    for folder in candidates:
-        if all((folder / file).is_file() for file in FILES):
-            return folder
-    if user_path is not None:
-        missing = [name for name in FILES if not (user_path / name).is_file()]
-        raise FileNotFoundError(f"Faltan en {user_path}: {', '.join(missing)}")
-    if importlib.util.find_spec("kagglehub") is None:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "kagglehub"])
-    import kagglehub
 
-    return Path(kagglehub.competition_download(SLUG))
-
-
-def configure(data, threads):
+def configure(data, threads, nueva_serie=None):
     global wrf, train_t, test_t, gfs, topo, grid, dates, hours, date_hour, wrf_lat, wrf_lon
     global clock, lags, lag_weight, gfs_fine, step_lat, step_lon
     torch.set_num_threads(threads)
@@ -96,13 +99,22 @@ def configure(data, threads):
         train_x = archive["X"].astype(np.float32)
         train_t = archive["times"].astype(str)
         y = archive["Y"].astype(np.float32)
-    with np.load(data / "test.npz", allow_pickle=False) as archive:
-        test_x = archive["X"].astype(np.float32)
-        test_t = archive["times"].astype(str)
-    if (train_x.shape, y.shape, test_x.shape) != (
-        (2935, 17, 13, 4), (2935, 70, 35, 4), (792, 17, 13, 4),
-    ) or (train_t.shape, test_t.shape) != ((2935,), (792,)):
-        raise ValueError("Las formas de train.npz y test.npz no coinciden con los datos oficiales.")
+    if nueva_serie is None:
+        with np.load(data / "test.npz", allow_pickle=False) as archive:
+            test_x = archive["X"].astype(np.float32)
+            test_t = archive["times"].astype(str)
+        if test_x.shape != (792, 17, 13, 4) or test_t.shape != (792,):
+            raise ValueError("La forma de test.npz no coincide con el test oficial.")
+    else:
+        test_x, test_t, tiempos_gfs = leer_serie_gfs(nueva_serie)
+        if not (tiempos_gfs.hour % 3 == 0).any():
+            raise ValueError("Incluye al menos una hora UTC divisible por 3.")
+        if np.any((test_x[..., 0] < 0) | (test_x[..., 0] > 100)):
+            raise ValueError("Expresa RH como porcentaje entre 0 y 100.")
+    if train_x.shape != (2935, 17, 13, 4) or y.shape != (2935, 70, 35, 4) or train_t.shape != (2935,):
+        raise ValueError("Usa el train.npz oficial como referencia del ensamble.")
+    if nueva_serie is not None and test_t[0] <= train_t[-1]:
+        raise ValueError("Las horas nuevas deben ser posteriores al último dato del entrenamiento oficial.")
     with np.load(data / "static.npz", allow_pickle=False) as archive:
         glat, glon = archive["gfs_lats"], archive["gfs_lons"]
         topo = torch.from_numpy(archive["dem"].astype(np.float32))
@@ -136,8 +148,6 @@ def configure(data, threads):
     step_lon = 2 * 3 * 3600 / (abs(glon[-1] - glon[0]) * 111200 * math.cos(math.radians(float(lat.mean()))))
     gfs_fine = project(gfs)
 
-
-# Funciones del ensamble de referencia.
 def hourly_mean(fields, rows, weight):
     membership = F.one_hot(hours[rows], num_classes=24).T.float()
     membership = membership * weight[None, :]
@@ -145,7 +155,6 @@ def hourly_mean(fields, rows, weight):
     if (counts == 0).any():
         raise ValueError("El tramo de ajuste debe incluir las 24 horas UTC.")
     return ((membership @ fields[rows].flatten(1)) / counts).reshape(24, *fields.shape[1:])
-
 
 def project(fields, positions=None):
     if positions is None:
@@ -155,7 +164,6 @@ def project(fields, positions=None):
         padding_mode="border", align_corners=True,
     )
 
-
 def features(gfs_mean, std):
     anomaly = (gfs - gfs_mean[hours]) / std
     local = project(anomaly, grid[:, ::8, ::4]).flatten(1)
@@ -163,7 +171,6 @@ def features(gfs_mean, std):
     local = (local[lags] * lag_weight).flatten(1) * math.sqrt(0.60 / local.shape[1])
     regional = (regional[lags] * lag_weight).flatten(1) * math.sqrt(0.35 / regional.shape[1])
     return torch.cat((local, regional, clock * math.sqrt(0.05)), dim=1)
-
 
 def kernel(left, right, bandwidth=None):
     similarity = left @ right.T
@@ -176,14 +183,12 @@ def kernel(left, right, bandwidth=None):
          + 0.20 * similarity)
     return k, bandwidth
 
-
 def period_weight(rows):
     t = date_hour[rows]
     days = (t.max() - t).float() / 24
     w = torch.exp2(-days / HALF_LIFE_DAYS)
     w = w * torch.where(hours[rows] % 3 == 0, 1.0, 0.20)
     return w / w.mean()
-
 
 def calibrate(train, query):
     weight = period_weight(train)
@@ -219,13 +224,11 @@ def calibrate(train, query):
 
     return weight, gfs_mean, std, residuals, prediction
 
-
 def solve(cross, k, weight, alpha):
     system = (k + k.T) * 0.5
     system.diagonal().add_(alpha / weight)
     factor = torch.linalg.cholesky(system)
     return torch.cholesky_solve(cross.T.contiguous(), factor).T
-
 
 @torch.no_grad()
 def polynomial(train, query):
@@ -328,7 +331,6 @@ def predict_hybrid(train, query, alpha, normalize_by_hour=False):
 
     return prediction
 
-
 @torch.no_grad()
 def coarse_stage(train, query, alpha):
     """Predice WRF a 15 km y genera entradas fuera de bloque para el refinamiento."""
@@ -363,8 +365,6 @@ def coarse_stage(train, query, alpha):
     fit_coarse = gfs_pool[train] + crossfit.reshape(-1, 4, 14, 7) * SCALE
     return fit_coarse, query_coarse, xm, sd
 
-
-
 def terrain_wind_features(wind, east, north, phase):
     """Interacciones del flujo con la pendiente y el ciclo diario."""
     # Recupera U y V en m/s antes de proyectar su dirección.
@@ -381,7 +381,6 @@ def terrain_wind_features(wind, east, north, phase):
         (uphill * across.abs())[:, :, None],
         (downhill * across.abs())[:, :, None],
     ), dim=-1)
-
 
 def v_increment(extra, train_design, query_design, response, gram, coefficients, weight):
     """Calcula la corrección conjunta de V con mayor penalización para las entradas nuevas."""
@@ -407,12 +406,10 @@ def v_increment(extra, train_design, query_design, response, gram, coefficients,
     learned = torch.linalg.solve(regularized, rhs)
     return ((test_extra - query_design @ transfer) @ learned).squeeze(-1)
 
-
 def v_gate(query):
     """Concentra el ajuste en las 16:00 de Lima y lo atenúa a ambos lados."""
     distance = ((hours[query] - V_PEAK_UTC + 12) % 24 - 12).abs().float()
     return (1 - distance / 3).clamp(0, 1)
-
 
 @torch.no_grad()
 def two_stage(train, query, coarse_result):
@@ -484,7 +481,6 @@ def two_stage(train, query, coarse_result):
     correction_v = correction_v * (V_STRENGTH * v_gate(query))[:, None, None]
     return baseline[n:] + fine * SCALE, correction_v
 
-
 class RefineBlock(nn.Module):
     def __init__(self, width, dilation):
         super().__init__()
@@ -496,7 +492,6 @@ class RefineBlock(nn.Module):
 
     def forward(self, z):
         return F.silu(z + self.layer(z))
-
 
 def fine_neural(train, query, coarse_result):
     """Aprende una corrección convolucional a partir del mapa grueso y del DEM."""
@@ -533,30 +528,33 @@ def fine_neural(train, query, coarse_result):
                       nn.Conv2d(width,4,1))
     nn.init.zeros_(net[-1].weight)
     nn.init.zeros_(net[-1].bias)
+    checkpoint = RUTA_PESOS / 'refinamiento_cnn.pt' if RUTA_PESOS and len(train) == len(wrf) else None
     optimizer=torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.001)
     epochs = NEURAL_EPOCHS
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=epochs,eta_min=.0003)
-    for epoch in range(epochs):
-        net.train()
-        order=rng.permutation(n)
-        for start in range(0,n,32):
-            idx=torch.from_numpy(order[start:start+32])
-            optimizer.zero_grad(set_to_none=True)
-            pred=net(inputs[idx])
-            sq=(pred-target[idx]).square().mean((1,2,3))
-            loss=(sq*weight[idx]).sum()/weight[idx].sum()
-            loss.backward()
-            optimizer.step()
-        scheduler.step()
-        if (epoch + 1) % 3 == 0 or epoch + 1 == epochs:
-            print(f"Refinamiento de la malla: época {epoch + 1}/{epochs}", flush=True)
+    if checkpoint and USAR_PESOS:
+        net.load_state_dict(torch.load(checkpoint, map_location='cpu', weights_only=True))
+    else:
+        for epoch in range(epochs):
+            net.train()
+            order=rng.permutation(n)
+            for start in range(0,n,32):
+                idx=torch.from_numpy(order[start:start+32])
+                optimizer.zero_grad(set_to_none=True)
+                pred=net(inputs[idx])
+                sq=(pred-target[idx]).square().mean((1,2,3))
+                loss=(sq*weight[idx]).sum()/weight[idx].sum()
+                loss.backward()
+                optimizer.step()
+            scheduler.step()
+            if (epoch + 1) % 3 == 0 or epoch + 1 == epochs:
+                print(f"Refinamiento de la malla: época {epoch + 1}/{epochs}", flush=True)
+        if checkpoint:
+            torch.save(net.state_dict(), checkpoint)
     net.eval()
-    if len(train) == len(wrf):
-        save_neural("refinamiento_cnn", net)
     with torch.no_grad():
         corr=torch.cat([net(batch) for batch in inputs[n:].split(32)])
     return baseline[n:]+corr*SCALE
-
 
 def predict_final(train, query, alpha):
     """Combina tres predicciones ajustadas con el mismo tramo oficial."""
@@ -575,14 +573,6 @@ def predict_final(train, query, alpha):
     improved[:, 0].clamp_(0, 100)
     return experiment, improved
 
-
-def score(pred, rows):
-    pred = torch.cat((pred[:, :1].clamp(0, 100), pred[:, 1:]), dim=1)
-    rmse = (pred - wrf[rows]).square().mean((0, 2, 3)).sqrt()
-    return (1 - (rmse / REF).mean()).item(), rmse.tolist()
-
-
-# Variantes nuevas para el ensamble de downscaling. Solo consumen datos oficiales.
 class Config(NamedTuple):
     mode: str
     alpha: float = 1.0
@@ -593,19 +583,16 @@ class Config(NamedTuple):
     phase_width: float = 1.5
     phase_linear: bool = False
 
-
 CONFIGS = {
     "fase95_estrecha": Config("normal", .60, phase=.95, phase_width=3.5),
     "fase_aguas_arriba": Config("upwind", .70, .35, 40, .95, phase_width=2.5, phase_linear=True),
 }
-
 
 def lag_at(offset):
     """Busca la hora UTC exacta y devuelve también una máscara de disponibilidad."""
     index = dates.get_indexer(dates - pd.Timedelta(hours=offset))
     present = index >= 0
     return torch.from_numpy(np.where(present, index, np.arange(len(dates)))), torch.from_numpy(present)
-
 
 def upstream_patch(anomaly, positions, lag3, available, latitude_step, longitude_step, terrain):
     """Muestrea en t-3 el GFS aguas arriba según el viento oficial en t."""
@@ -621,7 +608,6 @@ def upstream_patch(anomaly, positions, lag3, available, latitude_step, longitude
     x = x * available[:, None, None, None]
     return torch.cat((x.flatten(1) / math.sqrt(x[0].numel()), 0.17 * aligned), dim=1)
 
-
 def sector_terrain(i, j):
     sector = topo[i * 35:(i + 1) * 35, j * 17:(j + 1) * 17]
     north, east = torch.gradient(sector / 1000, dim=(0, 1))
@@ -629,10 +615,8 @@ def sector_terrain(i, j):
     _, direction = torch.linalg.eigh(slopes.T @ slopes)
     return direction[:, -1]
 
-
 def stack_blocks(*blocks):
     return torch.cat([values * math.sqrt(weight) for values, weight in blocks if weight > 0], dim=1)
-
 
 def similarity_terms(fit, query, descriptor):
     x = descriptor[fit]
@@ -647,7 +631,6 @@ def similarity_terms(fit, query, descriptor):
     def rbf(d):
         return 0.50 * torch.exp(-d / (0.5 * bandwidth)) + 0.30 * torch.exp(-d / (2 * bandwidth))
     return rbf(dist), rbf(cross_dist), fit_dot, cross_dot
-
 
 @torch.no_grad()
 def candidate_maps(fit, query, alpha, names):
@@ -734,7 +717,6 @@ def candidate_maps(fit, query, alpha, names):
         prediction[:, 0].clamp_(0, 100)
     return results
 
-
 def predict_diurno(fit, query, alpha):
     """Aplica los pesos fijados con abril y mayo antes de evaluar el corte de junio."""
     _, reference = predict_final(fit, query, alpha)
@@ -746,10 +728,6 @@ def predict_diurno(fit, query, alpha):
     final = (1 - fraction) * reference + fraction * branch
     final[:, 0].clamp_(0, 100)
     return reference, final
-
-
-# Ramas de la segunda iteración.
-
 
 @dataclass(frozen=True)
 class KernelOption:
@@ -764,10 +742,8 @@ class KernelOption:
     linear_phase: float = 0.0
     season: float = 0.0
 
-
 def average_maps(x, size):
     return F.avg_pool2d(F.pad(x, (size // 2,) * 4, mode="replicate"), size, stride=1)
-
 
 def weather_fields():
     g = gfs
@@ -781,19 +757,16 @@ def weather_fields():
     vx, vy = torch.gradient(v, dim=(2, 1))
     return torch.stack((vapor, tc - dew, torch.hypot(u, v), ux - vy, vx + uy), dim=1)
 
-
 def sample_normalize(fields, fit, weights):
     anomaly = fields - hourly_mean(fields, fit, weights)[hours]
     scale = (anomaly[fit].square() * weights[:, None, None, None]).mean((0, 2, 3)).sqrt()
     return (anomaly / scale.clamp_min(.04)[None, :, None, None]).clamp(-7, 7)
-
 
 def vectorize(field, block=None):
     if block is not None:
         field = F.adaptive_avg_pool2d(field, block)
     result = field.flatten(1)
     return result / math.sqrt(result.shape[1])
-
 
 def weather_temporal(z):
     """Combina estados, tendencias y persistencia a escalas de horas y de un día."""
@@ -815,7 +788,6 @@ def weather_temporal(z):
     )
     return centered, synoptic
 
-
 def local_wind(x, positions, lag3, avail3, iy, ix):
     current = project(x[:, 2:4], positions)
     wind = project(gfs[:, 2:4], positions).permute(0, 2, 3, 1)
@@ -826,7 +798,6 @@ def local_wind(x, positions, lag3, avail3, iy, ix):
     speed = torch.hypot(wind[..., 0], wind[..., 1])[:, None]
     speed = (speed - speed.mean((2, 3), keepdim=True)) * .25
     return stack_blocks((upwind, .65), (vectorize(along), .25), (vectorize(speed), .10))
-
 
 def kernel_terms_iter2(x, fit, query):
     left, right = x[fit], x[query]
@@ -841,7 +812,6 @@ def kernel_terms_iter2(x, fit, query):
         return .42 * torch.exp(-2.0 * d / width) + .29 * torch.exp(-.67 * d / width) + .10 * torch.exp(-.22 * d / width)
 
     return components(dist), components(distance), dot, out
-
 
 def supervised_scores(design, fit, weight, target, rank, ridge):
     """Aprende coordenadas de similitud a partir de la covarianza GFS–WRF."""
@@ -858,7 +828,6 @@ def supervised_scores(design, fit, weight, target, rank, ridge):
     scores = x @ (whitening @ rot[:, -rank:]) * (
         norm[-rank:].clamp_min(1e-10) / norm[-rank:].mean().clamp_min(1e-10)).pow(.18)
     return scores / math.sqrt(rank)
-
 
 def calibrate_weighted(fit, query, weight):
     w = weight[:, None, None, None]
@@ -877,7 +846,6 @@ def calibrate_weighted(fit, query, weight):
     xq = (gfs_fine[query] - projected[hours[query]]) / std
     pred = w_mean[hours[query]] + torch.einsum("nchw,hwcd->ndhw", xq, beta) * SCALE
     return weight, g_mean, std, residual, pred
-
 
 @torch.no_grad()
 def kernel_weather_maps(fit, query, alpha, options, clip_rh=True, domain=None, share=.50):
@@ -1019,11 +987,9 @@ def kernel_weather_maps(fit, query, alpha, options, clip_rh=True, domain=None, s
             pred[:, 0].clamp_(0, 100)
     return results
 
-
 KERNEL_OPTIONS = {
     'viento_vectorial_centrado': KernelOption('wind_center', 0.66, 44, 0.92, 2.8, 0.27, 0.2, 0.76, 0.14),
 }
-
 
 DIRECT_OPTIONS = {
     'supervisado_25': KernelOption('learn_broad', 0.73, 45, 0.92, 2.7, 0.24, 0.17, 0.8),
@@ -1032,11 +998,9 @@ DIRECT_OPTIONS = {
     'subespacio_viento_suave': KernelOption('learn_wind', 1.21, 56, 0.89, 2.2, 0.36, 0.18, 0.95),
 }
 
-
 RIDGE_OPTIONS = {
     'ridge_centrada_debil': ('center', 0.065, 36, 0.24, 0.0),
 }
-
 
 def features_ridge(fit, rows):
     w = period_weight(fit)
@@ -1049,7 +1013,6 @@ def features_ridge(fit, rows):
     return torch.cat((current, phys[rows], zonal, -meridional, context,
                       centered[1][rows], synoptic[0][rows], synoptic[1][rows],
                       centered[0][rows]), dim=1)
-
 
 def construct_design(q, b, wind, east, north, phase):
     physical = wind * REF[2:][None, None]
@@ -1064,7 +1027,6 @@ def construct_design(q, b, wind, east, north, phase):
                           along * phase, cross * phase,
                           clock_features.expand(len(q), -1, -1)), dim=-1)
     return torch.cat((core, q[..., 4:], nonlinear, periodic), dim=-1)
-
 
 @torch.no_grad()
 def ridge_weather_maps(fit, query, options):
@@ -1133,11 +1095,9 @@ def ridge_weather_maps(fit, query, options):
         outputs[name] = prediction
     return outputs
 
-
 TEMPORAL_OPTIONS = {
     'filtro_dos_lados': ((-2, -1, 1, 2), (0.1, 0.22, 0.22, 0.1), 0),
 }
-
 
 def temporal_weather_maps(fit, query, alpha, options):
     tested_hours = {k for offsets, _, _ in options.values() for k in offsets}
@@ -1162,11 +1122,9 @@ def temporal_weather_maps(fit, query, alpha, options):
         result[name] = candidate
     return result
 
-
 ADAPT_OPTIONS = {
     'ancla_lineal': ('viento_vectorial_centrado', 0.0, 0.0, 1.0),
 }
-
 
 def corpus_balance(fit, query):
     """Estima una razón de densidades del GFS con regresión logística regularizada."""
@@ -1203,7 +1161,6 @@ def corpus_balance(fit, query):
             break
     return (x[:n] @ beta).clamp(-1.4, 1.4).exp()
 
-
 def adapt_weather_maps(fit, query, alpha, options):
     ratio = None
     if any(strength for _, strength, _, _ in options.values()):
@@ -1215,11 +1172,9 @@ def adapt_weather_maps(fit, query, alpha, options):
         output.update(kernel_weather_maps(fit, query, alpha, {name: KERNEL_OPTIONS[variant]}, domain=balance, share=share))
     return output
 
-
 THERMO_OPTIONS = {
     'conservar_vapor_ridge': ('ridge_centrada_debil', 'supervisado_25', 'rocio', 0.57),
 }
-
 
 def recombine_thermo(pred, temp, mode, fraction):
     def vapor(t):
@@ -1238,7 +1193,6 @@ def recombine_thermo(pred, temp, mode, fraction):
     result[:, 0] = np.clip(humidity, 0, 100)
     result[:, 1] = target
     return result
-
 
 BLEND_WEIGHTS = {
     'RH': {
@@ -1299,9 +1253,7 @@ BLEND_WEIGHTS = {
     },
 }
 
-
 LOCAL_STRENGTH = 1.0
-
 
 def predict_branches(fit, query, alpha, current):
     predictions = {"diurno": current}
@@ -1313,7 +1265,6 @@ def predict_branches(fit, query, alpha, current):
         adjusted = recombine_thermo(predictions[humidity].numpy(), predictions[temperature].numpy(), mode, frac)
         predictions[name] = torch.from_numpy(adjusted)
     return predictions
-
 
 def blend_selected(predictions, query):
     z = topo.numpy().ravel()
@@ -1335,21 +1286,15 @@ def blend_selected(predictions, query):
     forecasts[:, 0] = forecasts[:, 0].clip(0, 100)
     return torch.from_numpy(forecasts)
 
-
 def predict_contextual(fit, query, alpha):
     _, current = predict_diurno(fit, query, alpha)
     return current, blend_selected(predict_branches(fit, query, alpha, current), query)
-
-
-# Tercera ronda: incertidumbre, relieve y calibración temporal.
-
 
 TERRAIN_TRIALS = {
     'solar_45': ('solar', 0.45, 0.95),
     'fisica_36': ('full', 0.36, 0.72),
     'calor_sin_viento': ('heat', 0.35, 0.9),
 }
-
 
 def terrain_directional():
     """Escanea elevación angular en el DEM a distancias de 3 a 24 km."""
@@ -1373,7 +1318,6 @@ def terrain_directional():
     ]
     return theta, exposure, short, torch.stack(tpi)
 
-
 def sun_direction(rows):
     """Dirección solar aproximada a partir del día del año y las coordenadas oficiales."""
     year_days = torch.from_numpy(dates.dayofyear.to_numpy(copy=True)).float()[rows]
@@ -1387,7 +1331,6 @@ def sun_direction(rows):
     up = d.sin() * lat.sin() + d.cos() * angle.cos() * lat.cos()
     return torch.stack((east.expand_as(up), north, up), dim=1)
 
-
 def atmosphere_fields(fit, rows):
     w = period_weight(fit)
     z = sample_normalize(gfs, fit, w)
@@ -1398,7 +1341,6 @@ def atmosphere_fields(fit, rows):
                 -derivative_y[rows], recent[0][rows], recent[1][rows],
                 synoptic[0][rows], synoptic[1][rows]]
     return torch.cat(ensemble, dim=1)
-
 
 def dynamic_topography(wind, sun, theta, barrier, slope, tpi):
     """Flujo a barlovento, canalización, insolación potencial y proxy de valle frío."""
@@ -1425,7 +1367,6 @@ def dynamic_topography(wind, sun, theta, barrier, slope, tpi):
     cold = valley / (1 + speed.square())
     thermo = torch.cat((radiation, shade, cold, cold * advance, shade * speed), dim=-1)
     return flow, thermo
-
 
 @torch.no_grad()
 def terrain_ridge(fit, query, trials):
@@ -1493,12 +1434,10 @@ def terrain_ridge(fit, query, trials):
         p[:, 0].clamp_(0, 100)
     return result
 
-
 PRIORITY_TRIALS = {
     'prioridades_12': ('full', 12, 0.43, 2.6, 0.78, 1.7, 45, 0.25),
     'persistencia_suave': ('day', 30, 0.38, 2.6, 1.35, 1.9, 60, 0.28),
 }
-
 
 def daily_gfs_features(z):
     ids = torch.stack([lag_at(i)[0] for i in (-18, -12, -6, -3, 0, 3, 6, 12, 18, 24)], 1)
@@ -1509,7 +1448,6 @@ def daily_gfs_features(z):
     previous = values[:, 4] - values[:, 9]
     return torch.cat((daily, tendency, previous), 1)
 
-
 def terrain_features_priority(z):
     l3, available = lag_at(3)
     positions = grid[:, 4::8, 3::5]
@@ -1519,7 +1457,6 @@ def terrain_features_priority(z):
     upstream = F.grid_sample(z[l3], source, padding_mode="border", align_corners=True)
     upstream *= available[:, None, None, None]
     return upstream
-
 
 def kernel_priority(x, fit, query):
     left = x[fit]
@@ -1534,7 +1471,6 @@ def kernel_priority(x, fit, query):
     def radial(d):
         return .44 * torch.exp(-2.2 * d / median) + .30 * torch.exp(-.76 * d / median) + .12 * torch.exp(-.26 * d / median)
     return radial(dist), radial(cross), gram, out
-
 
 @torch.no_grad()
 def priority_maps(fit, query, alpha, trials):
@@ -1635,20 +1571,17 @@ def priority_maps(fit, query, alpha, trials):
         p[:, 0].clamp_(0, 100)
     return result
 
-
 TUNE_TRIALS = {
     'p25_vecindad_a': KernelOption('learn_broad', 0.78, 70, 0.96, 4.1, 0.12, 0.13, 0.72, 0.05),
     'p25_temporal': KernelOption('learn_broad', 0.92, 57, 0.9, 1.6, 0.24, 0.21, 0.76, 0.1),
     'p_viento15': KernelOption('learn_wind', 1.5, 68, 0.94, 3.45, 0.17, 0.17, 0.68),
 }
 
-
 POST_TRIALS = {
     'dinamica_menos_08': ('anomaly', -0.08),
     'tiempo_laplaciano_20': ('time', 0.2),
     'tiempo_detalle_30': ('detail', 0.3),
 }
-
 
 def post_maps(fit, query, base, trials):
     entire = hourly_mean(wrf, fit, period_weight(fit))
@@ -1688,12 +1621,10 @@ def post_maps(fit, query, base, trials):
         out[name] = corrected
     return out
 
-
 BIAS_TRIALS_R3 = {
     'sesgo_horario_mapa': (44, 0.52, 17, 0.18, False),
     'sesgo_estable': (55, 0.8, 13, 0.25, True),
 }
-
 
 def bias_round3_maps(query, base, history, trials):
     if not history:
@@ -1738,12 +1669,10 @@ def bias_round3_maps(query, base, history, trials):
         result[name] = prediction
     return result
 
-
 DELTA_TRIALS = {
     'delta_calor_fisico': ('fisica_36', 'solar_45', 0.48),
     'delta_ajuste_diurno': ('p25_vecindad_a', 'p25_temporal', 0.48),
 }
-
 
 def difference_maps(base, predictions, options):
     forecast = {}
@@ -1753,14 +1682,12 @@ def difference_maps(base, predictions, options):
         forecast[name] = guess
     return forecast
 
-
 R3_BLEND = (
     {'contextual': 0.12, 'p_viento15': 0.2, 'tiempo_laplaciano_20': 0.4, 'delta_calor_fisico': 0.28},
     {'contextual': -0.41, 'calor_sin_viento': 0.1, 'tiempo_detalle_30': 0.22, 'sesgo_estable': 0.64, 'delta_ajuste_diurno': 0.45},
     {'contextual': -0.75, 'prioridades_12': 0.42, 'dinamica_menos_08': 0.64, 'sesgo_horario_mapa': 0.24, 'delta_calor_fisico': 0.45},
     {'contextual': -0.46, 'persistencia_suave': 0.3, 'dinamica_menos_08': 0.64, 'sesgo_horario_mapa': 0.24, 'delta_calor_fisico': 0.28},
 )
-
 
 def calibration_history(query, cache):
     """Cada bloque usa un contextual ajustado antes de las horas pronosticadas."""
@@ -1781,7 +1708,6 @@ def calibration_history(query, cache):
         forecasts.append(cache[start])
     return forecasts
 
-
 def refine_round3(fit, query, alpha, base, history=()):
     """Aplica únicamente las ramas elegidas con los cortes de ajuste."""
     result = {"contextual": base}
@@ -1798,7 +1724,6 @@ def refine_round3(fit, query, alpha, base, history=()):
     output[:, 0].clamp_(0, 100)
     return output
 
-
 def predict_model(fit, query, alpha, cache):
     _, context = predict_contextual(fit, query, alpha)
     history = calibration_history(query, cache)
@@ -1806,7 +1731,6 @@ def predict_model(fit, query, alpha, cache):
         start = dates.take(query.cpu().numpy()).min().strftime("%Y%m%d%H")
         cache[start] = (query, context)
     return context, refine_round3(fit, query, alpha, context, history)
-
 
 def read_template(data):
     sample = pd.read_csv(data / "sample_submission.csv", dtype={"id": str})
@@ -1829,28 +1753,39 @@ def read_template(data):
     query = torch.from_numpy(len(train_t) + needed)
     return sample, query, inverse, row, col
 
+def plantilla_prediccion():
+    """Genera IDs para las horas trihorarias presentes en la serie nueva."""
+    needed = np.flatnonzero(hours[len(train_t):].numpy() % 3 == 0)
+    inverse = np.repeat(np.arange(len(needed)), 70 * 35)
+    row = np.tile(np.repeat(np.arange(70), 35), len(needed))
+    col = np.tile(np.arange(35), len(needed) * 70)
+    suffix = np.array([f"_{r:02d}_{c:02d}" for r in range(70) for c in range(35)])
+    ids = np.char.add(test_t[needed][inverse], np.tile(suffix, len(needed)))
+    template = pd.DataFrame({"id": ids})
+    return template, torch.from_numpy(len(train_t) + needed), inverse, row, col
 
 
 from scipy.ndimage import gaussian_filter
+
 from scipy.spatial.distance import cdist
+
 from scipy.linalg import cho_factor, cho_solve
+
 from threadpoolctl import threadpool_limits
 
 REF_NUM = np.array([25.360, 2.0652, 2.6776, 2.0876], dtype=np.float32)
 
-
 SEED = 71623
-
 
 class WeatherData:
     """Atributos construidos a partir de GFS, el DEM y las fechas UTC."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, nueva_serie=None):
         with np.load(folder / "train.npz", allow_pickle=False) as train:
             self.x = train["X"].astype(np.float32)
             self.y = train["Y"].astype(np.float32).reshape(-1, 2450, 4)
             stamps = train["times"].astype(str)
-        with np.load(folder / "test.npz", allow_pickle=False) as test:
+        with np.load(nueva_serie or (folder / "test.npz"), allow_pickle=False) as test:
             self.x = np.concatenate((self.x, test["X"].astype(np.float32)))
             self.stamps = np.concatenate((stamps, test["times"].astype(str)))
         self.dates = pd.to_datetime(self.stamps, format="%Y%m%d%H")
@@ -1915,7 +1850,6 @@ class WeatherData:
         w = np.exp2(-days / half_life) * np.where(self.hours[fit] % 3 == 0, 1., other)
         return (w / w.mean()).astype(np.float32)
 
-
 def pixel_features(data, rows, pix, climate, g_mean, mode):
     interpolated = data.samples(data.x, rows, pix)
     fine_mean = data.samples(g_mean, data.hours[rows], pix)
@@ -1949,7 +1883,6 @@ def pixel_features(data, rows, pix, climate, g_mean, mode):
                       np.stack((zenith.clip(0, 1), incidence.clip(0, 1)), axis=1)))
     return np.ascontiguousarray(np.concatenate(start, axis=1), dtype=np.float32)
 
-
 REGRESSION_TRIALS = {
     "lgb_atributos_base": ("base", "recencia", 31, 300),
     "lgb_relieve_adveccion": ("fisica", "recencia", 47, 360),
@@ -1958,7 +1891,6 @@ REGRESSION_TRIALS = {
     "lgb_relieve_ajuste_regularizado": ("fisica", "recencia", 23, 240),
     "lgb_relieve_adaptacion_periodo": ("fisica", "periodo", 47, 360),
 }
-
 
 def hour_weights(data, fit, query, scheme):
     if scheme == "uniforme":
@@ -1979,7 +1911,6 @@ def hour_weights(data, fit, query, scheme):
         density = np.exp(-d / 8).mean(1)
         w *= (density / density.mean()).clip(.28, 2.5).astype(np.float32)
     return w / w.mean()
-
 
 def boosting_maps(data, fit, query, trials, threads, pixels_per_hour=78, incumbent=None):
     import lightgbm as lgb
@@ -2022,10 +1953,14 @@ def boosting_maps(data, fit, query, trials, threads, pixels_per_hour=78, incumbe
                                 min_data_in_leaf=180, lambda_l2=4., feature_fraction=.82,
                                 bagging_fraction=.83, bagging_freq=1, max_bin=95,
                                 verbosity=-1, num_threads=threads, seed=SEED, force_col_wise=True)
-                estimator = lgb.train(settings, lgb.Dataset(x, label=np.ascontiguousarray(target[:, v]), weight=weights),
-                                      num_boost_round=trees)
-                if len(fit) == len(data.y):
-                    save_booster(f"{name}_{COLS[v]}", estimator)
+                checkpoint = RUTA_PESOS / f'{name}_{COLS[v]}.txt' if RUTA_PESOS else None
+                if checkpoint and USAR_PESOS:
+                    estimator = lgb.Booster(model_file=str(checkpoint))
+                else:
+                    estimator = lgb.train(settings, lgb.Dataset(x, label=np.ascontiguousarray(target[:, v]),
+                                                                weight=weights), num_boost_round=trees)
+                    if checkpoint:
+                        estimator.save_model(str(checkpoint))
                 estimate = estimator.predict(xq, num_threads=threads).astype(np.float32).reshape(len(query), 2450)
                 if incumbent is not None:
                     estimate -= smooth_fields(estimate[..., None], sigma)[..., 0]
@@ -2035,26 +1970,17 @@ def boosting_maps(data, fit, query, trials, threads, pixels_per_hour=78, incumbe
             print(f"  {name}", flush=True)
     return outputs
 
-
-def metric_np(pred, observed):
-    rmse = np.sqrt(((pred - observed) ** 2).mean(axis=(0, 1), dtype=np.float64))
-    return 1 - (rmse / REF_NUM).mean(), rmse
-
-
 def smooth_fields(fields, sigma):
     fn = fields.reshape(-1, 70, 35, fields.shape[-1])
     return gaussian_filter(fn, (0, sigma, sigma, 0), mode="nearest").reshape(fields.shape)
-
 
 def cutoff_rows(data, start):
     origin = np.datetime64(pd.to_datetime(start, format="%Y%m%d%H"), "h").astype(np.int64)
     return np.flatnonzero(data.elapsed[:len(data.y)] < origin - 24)
 
-
 def fit_climatology(data, fit):
     w = data.weights(fit)
     return data.hourly(data.y, fit, w), data.hourly(data.x, fit, w)
-
 
 def post_features(data, query, anchor, climate, gf_climate):
     """Separación del campo previsto en anomalía regional y detalle topográfico."""
@@ -2069,7 +1995,6 @@ def post_features(data, query, anchor, climate, gf_climate):
                              (speed[:, None] - 2.5) / 1.4), axis=1)[query].astype(np.float32)
     return (smooth, delta - smooth, region.clip(-4, 4), data.calendar[query, :4])
 
-
 CALIBRATION_TRIALS = {
     "calibracion_amplitud": ("amplitud", 45, .18, 2., .72),
     "calibracion_amplitud_sin_sesgo": ("escalas", 35, .16, 2., .70),
@@ -2080,7 +2005,6 @@ CALIBRATION_TRIALS = {
     "calibracion_sesgo_por_hora": ("sesgo", 33, .17, 3., .85),
     "calibracion_regimen_diurno": ("fase", 45, .24, 4., .72),
 }
-
 
 def calibration_design(parts, pixel_slice, mode):
     smooth, detail, region, clock_parts = parts
@@ -2102,7 +2026,6 @@ def calibration_design(parts, pixel_slice, mode):
         inputs = [offset, .75 * clock, a, 2 * b, .55 * weather,
                   .8 * a * clock[:, :, :1], .8 * a * clock[:, :, 1:2]]
     return np.ascontiguousarray(np.concatenate(inputs, axis=2).transpose(1, 0, 2))
-
 
 def correction_maps(data, fit, query, incumbent, history, trials):
     """Ajusta la corrección con errores de predicciones cronológicas fuera de muestra."""
@@ -2155,7 +2078,6 @@ def correction_maps(data, fit, query, incumbent, history, trials):
         scores[name] = result
     return scores
 
-
 ANALOG_ERROR_TRIALS = {
     "error_analogos_regional": ("regimen", .92, 42, 3., .62),
     "error_analogos_detalle": ("regimen", .82, 46, 2., .54),
@@ -2164,7 +2086,6 @@ ANALOG_ERROR_TRIALS = {
     "error_analogos_anomalias": ("anomalia", .73, 50, 3.2, .61),
     "error_analogos_gradientes": ("tendencia", .90, 42, 3., .58),
 }
-
 
 def analog_error_maps(data, fit, query, base, history, trials):
     """Corrige errores históricos de regímenes parecidos con una media regularizada."""
@@ -2209,7 +2130,6 @@ def analog_error_maps(data, fit, query, base, history, trials):
         alternatives[key] = estimate
     return alternatives
 
-
 def split_scales(base, maps):
     for name in ('lgb_relieve_balance_temporal', 'lgb_relieve_balance_regimenes'):
         if name not in maps:
@@ -2220,7 +2140,6 @@ def split_scales(base, maps):
         maps[f'{name}_detalle'] = base + delta - low
     return maps
 
-
 def cells(data, rows, mode):
     if mode == 'hora':
         h = data.hours[rows]
@@ -2229,7 +2148,6 @@ def cells(data, rows, mode):
                                (len(rows), 2450, 3)).astype(np.float32)
     elevation = (data.dem.ravel() - 3000) / 2200
     return np.broadcast_to(np.column_stack((np.ones(2450), elevation.clip(-1.3, 1.3)))[None], (len(rows), 2450, 2)).astype(np.float32)
-
 
 def predict(data, row, base, maps, selection):
     result = base.copy()
@@ -2242,7 +2160,6 @@ def predict(data, row, base, maps, selection):
             result[..., j] += coefficient * (maps[name][..., j] - base[..., j])
     result[..., 0].clip(0, 100, out=result[..., 0])
     return result
-
 
 SELECCION = {
     "mode": "hora",
@@ -2364,9 +2281,6 @@ SELECCION = {
         ]
     ]
 }
-NECESITA_HISTORIAL = True
-NOMBRE_CSV = 'submission_pucp_ensamble_multiarquitectura.csv'
-
 
 def nuevo_ensamble(data, fit, query, base, history):
     maps = {}
@@ -2377,21 +2291,18 @@ def nuevo_ensamble(data, fit, query, base, history):
         maps.update(analog_error_maps(data, fit, query, base, history, {key: ANALOG_ERROR_TRIALS[key] for key in ['error_analogos_persistente']}))
         return predict(data, query, base, maps, SELECCION)
 
-
 def intervalo_nuevo(data, start, end):
     return np.flatnonzero((data.stamps >= start) & (data.stamps < end)
                           & (data.hours % 3 == 0) & (np.arange(len(data.stamps)) < len(data.y)))
-
 
 def referencia_nueva(fit, wanted, alpha, cache):
     _, previous = predict_model(torch.from_numpy(fit), torch.from_numpy(wanted), alpha, cache)
     return previous.numpy().transpose(0, 2, 3, 1).reshape(len(wanted), 2450, 4)
 
-
 def emitir_csv(sample, prediction, inverse, row, col, destination):
     values = prediction.reshape(len(prediction), 70, 35, 4)[inverse, row, col]
-    if values.shape != (646800, 4) or not np.isfinite(values).all():
-        raise ValueError("Las predicciones deben ser finitas y cubrir las 646 800 celdas requeridas.")
+    if values.shape != (len(sample), 4) or not np.isfinite(values).all():
+        raise ValueError("Las predicciones deben ser finitas y cubrir todas las celdas pedidas.")
     if np.any((values[:, 0] < 0) | (values[:, 0] > 100)):
         raise ValueError("RH debe estar entre 0 y 100.")
     sample[COLS] = values
@@ -2399,15 +2310,11 @@ def emitir_csv(sample, prediction, inverse, row, col, destination):
     temp = destination.with_suffix(".csv.tmp")
     sample.to_csv(temp, index=False, float_format="%.4f", lineterminator="\n")
     temp.replace(destination)
-    print(f"CSV de Kaggle: {destination.resolve()} | {len(sample):,} filas", flush=True)
-
-
+    print(f"CSV generado: {destination.resolve()} | {len(sample):,} filas", flush=True)
 
 from scipy.ndimage import map_coordinates
-if importlib.util.find_spec("sklearn") is None:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "scikit-learn"])
-from sklearn.utils.extmath import randomized_svd
 
+from sklearn.utils.extmath import randomized_svd
 
 STARTING_TRIALS = {
     'cero_directo': (28,.11,.52,'directo',.85),
@@ -2419,11 +2326,9 @@ STARTING_TRIALS = {
     'cero_terreno': (32,.21,.62,'terreno',.85),
 }
 
-
 def water_pressure(t):
     c = t - 273.15
     return 6.112 * np.exp(17.67*c/(243.5+c))
-
 
 def project_start(d, rows):
     fields = np.concatenate((d.x[rows], d.ext[rows,:,:,:5]), axis=-1)
@@ -2438,7 +2343,6 @@ def project_start(d, rows):
     local = fine.transpose(2,3,0,1).reshape(2450,len(rows),-1)
     large = fields[:,3:15:3,1:13:3,:5].reshape(len(rows),-1)
     return local,large
-
 
 def start_maps(d, fit, query, base, trials):
     start_fit = fit[d.hours[fit]==0]
@@ -2499,7 +2403,6 @@ def midnight_specialist(data, fit, query, base):
     by_mode = start_maps(data,fit,query,base,conf)
     return .55*by_mode['cero_directo']+.45*by_mode['cero_vapor']
 
-
 def fuse(data, rows, anchor, predictions, rule):
     result = anchor.copy()
     later = data.hours[rows] > 0
@@ -2521,7 +2424,6 @@ STATE_TRIALS = {
     'estado_32_fuerte': (32,1.85,.19,.16,38,'dia'),
 }
 
-
 def sparse_basis(d, fit, rank):
     w = d.weights(fit,45,.67)
     climate = d.hourly(d.y,fit,w) / REF_NUM
@@ -2532,7 +2434,6 @@ def sparse_basis(d, fit, rank):
                                        n_components=rank, n_iter=4,random_state=711+j)
         bases.append(vectors.T)
     return climate, anomaly, np.stack(bases)
-
 
 def state_input(d, rows, fit, weight, regime):
     pred = d.x[:,2:15:3,1:12:3].reshape(len(d.x),-1)
@@ -2557,7 +2458,6 @@ def state_input(d, rows, fit, weight, regime):
     mean = np.average(fit_u,axis=0,weights=weight)
     _, sv, rot = randomized_svd((fit_u-mean)*weight[:,None]**.5,n_components=27,n_iter=3,random_state=6)
     return np.ascontiguousarray((u-mean) @ rot.T / (sv/len(fit)**.5).clip(.35)**.65, dtype=np.float32)
-
 
 def transitions(d, fit, query, y, drivers, weight, regularization, persistence):
     n = len(fit)
@@ -2587,7 +2487,6 @@ def transitions(d, fit, query, y, drivers, weight, regularization, persistence):
         cov = np.average((design @ coef-target)**2,axis=0,weights=local)
         res[int(center)] = (a, driver[n:] @ coef[size:], (cov+.12)**-.58)
     return res
-
 
 def consistent_sequence(d, query, latent, dynamic, intensity, initial_precision=1.):
     size = latent.shape[1]
@@ -2621,7 +2520,6 @@ def consistent_sequence(d, query, latent, dynamic, intensity, initial_precision=
             forecast[where] = cho_solve(cho_factor(design,check_finite=False,overwrite_a=True),rhs,
                                          check_finite=False).reshape(n,size)
     return forecast
-
 
 def state_maps(d, fit, query, baseline, configs, initial_precision=1.):
     max_rank = max(opt[0] for opt in configs.values())
@@ -2667,7 +2565,6 @@ class BlockLead(nn.Module):
         f = self.norm(self.local(x)) + self.phase(clock)[:, :, None, None]
         return x + .45 * self.cross(F.silu(f))
 
-
 class CycleWRF(nn.Module):
     def __init__(self, channels, width, geometry, rank):
         super().__init__()
@@ -2691,7 +2588,6 @@ class CycleWRF(nn.Module):
         fine_basis = self.fine(torch.cat((F.adaptive_avg_pool2d(patch, 2).flatten(1), clock), dim=1)).reshape(len(h), 4, -1)
         coarse = self.coarse(torch.cat((patch, topo.expand(len(h), -1, -1, -1)), dim=1))
         return coarse, fine_basis
-
 
 def cycle_features(d, fit, query, mode, weight):
     rows = np.r_[fit, query]
@@ -2722,7 +2618,6 @@ def cycle_features(d, fit, query, mode, weight):
     a = age/23
     clock = np.column_stack((d.calendar[rows,:4], a, np.exp(-age/3), present.mean(1), np.maximum(0,np.cos((age-17.1)*np.pi/12))))
     return torch.tensor(x.transpose(0,3,1,2), dtype=torch.float32), torch.tensor(clock, dtype=torch.float32)
-
 
 def cycle_maps(d, fit, query, variants, threads=4):
     torch.set_num_threads(threads)
@@ -2758,28 +2653,33 @@ def cycle_maps(d, fit, query, variants, threads=4):
         nn_model = CycleWRF(x.shape[1], 32, grid, rank)
         opt = torch.optim.AdamW(nn_model.parameters(), lr=.0018, weight_decay=.034)
         anneal = torch.optim.lr_scheduler.CosineAnnealingLR(opt,T_max=max(checkpoints),eta_min=.00019)
-        for ep in range(1,max(checkpoints)+1):
-            nn_model.train()
-            for index in torch.randperm(n).split(64):
-                a, c = x[index], clock[index]
-                blend = .16 * torch.rand(len(index),1,1,1)
-                xb = a.lerp(a.flip((0,)),blend) + torch.randn(1,x.shape[1],1,1)*.022
-                cb = c.lerp(c.flip((0,)),blend[:,:,0,0])
-                y1 = (low[index]/low_sd).lerp((low[index]/low_sd).flip((0,)),blend)
-                y2 = (coeff[index]/pc_sd).lerp((coeff[index]/pc_sd).flip((0,)),blend[:,:,:,0])
-                p, s = nn_model(xb, cb, topo)
-                field = ((p-y1).square() * low_sd.square()).mean((1,2,3))
-                detail = ((s-y2).square() * pc_sd.square()).mean((1,2)) * rank / 2450
-                loss = ((field + detail * 4.) * w[index]).mean()
-                opt.zero_grad(set_to_none=True)
-                loss.backward()
-                nn.utils.clip_grad_norm_(nn_model.parameters(), 2.)
-                opt.step()
-            anneal.step()
+        checkpoint = RUTA_PESOS / 'ciclo_diario.pt' if RUTA_PESOS else None
+        if checkpoint and USAR_PESOS:
+            nn_model.load_state_dict(torch.load(checkpoint, map_location='cpu', weights_only=True))
+        epochs = (max(checkpoints),) if checkpoint and USAR_PESOS else range(1, max(checkpoints)+1)
+        for ep in epochs:
+            if not (checkpoint and USAR_PESOS):
+                nn_model.train()
+                for index in torch.randperm(n).split(64):
+                    a, c = x[index], clock[index]
+                    blend = .16 * torch.rand(len(index),1,1,1)
+                    xb = a.lerp(a.flip((0,)),blend) + torch.randn(1,x.shape[1],1,1)*.022
+                    cb = c.lerp(c.flip((0,)),blend[:,:,0,0])
+                    y1 = (low[index]/low_sd).lerp((low[index]/low_sd).flip((0,)),blend)
+                    y2 = (coeff[index]/pc_sd).lerp((coeff[index]/pc_sd).flip((0,)),blend[:,:,:,0])
+                    p, s = nn_model(xb, cb, topo)
+                    field = ((p-y1).square() * low_sd.square()).mean((1,2,3))
+                    detail = ((s-y2).square() * pc_sd.square()).mean((1,2)) * rank / 2450
+                    loss = ((field + detail * 4.) * w[index]).mean()
+                    opt.zero_grad(set_to_none=True)
+                    loss.backward()
+                    nn.utils.clip_grad_norm_(nn_model.parameters(), 2.)
+                    opt.step()
+                anneal.step()
+                if checkpoint and ep == max(checkpoints):
+                    torch.save(nn_model.state_dict(), checkpoint)
             if ep in checkpoints:
                 nn_model.eval()
-                if len(fit) == len(d.y) and ep == max(checkpoints):
-                    save_neural("ciclo_diario", nn_model)
                 with torch.inference_mode():
                     p, s = nn_model(x[n:], clock[n:], topo)
                     coarse = F.interpolate(p*low_sd,scale_factor=5,mode='bilinear',align_corners=False)
@@ -2789,7 +2689,6 @@ def cycle_maps(d, fit, query, variants, threads=4):
         print(name, 'modelo entrenado', flush=True)
     return output
 
-
 NEURAL_TRIALS = {
     'ciclo_estado_evolucion': ('trayectoria',.65,6731,36,(8,16,24)),
     'ciclo_completo_directo': ('trayectoria',0.,6731,36,(8,16,24)),
@@ -2798,7 +2697,6 @@ NEURAL_TRIALS = {
 
 def hourly_baseline(d, fit, rows, w):
     return d.hourly(d.y, fit, w)[d.hours[rows]] / REF_NUM
-
 
 def fingerprints(d, rows, sector):
     """Campos GFS presentes, iniciales y trayectoria futura ya disponible en el paquete."""
@@ -2829,7 +2727,6 @@ def fingerprints(d, rows, sector):
                 seq[:, 6] - (seq[:, 3] + seq[:, 8])*.5],
     }, positions[:,0], available[:,0]
 
-
 def normalized_distance(blocks, fit_size, hours, weight, by_hour):
     pieces = []
     for X in blocks:
@@ -2848,7 +2745,6 @@ def normalized_distance(blocks, fit_size, hours, weight, by_hour):
     ab = v[fit_size:] @ a.T
     an, bn = aa.diagonal(), np.square(v[fit_size:]).sum(1)
     return [(an[:,None] + an[None] - 2*aa).clip(0), (bn[:,None] + an[None] - 2*ab).clip(0)], [aa, ab]
-
 
 def base_regression(d, fit, query, w, raw):
     """Predice el estado inicial independientemente de la evolución horaria."""
@@ -2885,7 +2781,6 @@ def base_regression(d, fit, query, w, raw):
         anchor[ns:] += (aa @ (ref - anchor[:ns]).reshape(ns,-1)).reshape(-1,2450,4)
     return hour0, anchor
 
-
 def constructed_target(d, fit, query, age_decay, init_strength):
     weight = d.weights(fit, age_decay, .72)
     rows = np.r_[fit, query]
@@ -2911,7 +2806,6 @@ def constructed_target(d, fit, query, age_decay, init_strength):
     base = climate + delta
     return d.y[fit]/REF_NUM-base[:len(fit)], base[len(fit):], weight
 
-
 def dclip(prediction):
     prediction[...,0].clip(0,100,out=prediction[...,0])
     return prediction
@@ -2931,83 +2825,20 @@ MEZCLA_CICLO = {
     ]
 }
 
-CSV_NUEVO_CICLO = 'submission_pucp_ciclo_diario.csv'
-
 def predecir_ramas_del_ciclo(data, fit, query, initial):
     branches = {}
     branches.update(state_branches(data, fit, query, initial, ['estado_20_suave']))
     branches.update(cycle_maps(data, fit, query, {"ciclo_estado_evolucion": NEURAL_TRIALS["ciclo_estado_evolucion"]}, HILOS_CPU))
     return branches
 
-# Ejecución de la variante de ciclo diario.
 def predictor_del_ciclo(data, fit, query, base):
     with threadpool_limits(limits=HILOS_CPU, user_api="blas"):
         initial = midnight_specialist(data, fit, query, base)
         branches = predecir_ramas_del_ciclo(data, fit, query, initial)
         return fuse(data, query, initial, branches, MEZCLA_CICLO)
 
-
-def referencia_desde_csv(path, sample, inverse, row, col, count):
-    prior = pd.read_csv(path, dtype={"id": str})
-    if list(prior) != ["id", *COLS] or not prior["id"].equals(sample["id"]):
-        raise ValueError("El CSV de referencia debe tener los mismos IDs y columnas que sample_submission.csv.")
-    values = prior[COLS].to_numpy(dtype=np.float32)
-    if not np.isfinite(values).all() or np.any((values[:, 0] < 0) | (values[:, 0] > 100)):
-        raise ValueError("El CSV de referencia contiene valores fuera de las unidades esperadas.")
-    maps = np.empty((count, 70, 35, 4), dtype=np.float32)
-    maps[inverse, row, col] = values
-    return maps.reshape(count, 2450, 4)
-
-
-def ejecutar_ciclo():
-    tic = perf_counter()
-    data_folder = find_data(Path(CARPETA_DATOS) if CARPETA_DATOS else None)
-    configure(data_folder, HILOS_CPU)
-    data = WeatherData(data_folder)
-    sample, needed, inverse, row, col = read_template(data_folder)
-    query = needed.numpy()
-    fit = np.arange(len(data.y), dtype=np.int64)
-    base_csv = Path(CSV_BASE_049704) if CSV_BASE_049704 else data_folder / NOMBRE_CSV
-    base_exists = base_csv.is_file()
-    if CSV_BASE_049704 and not base_exists:
-        raise FileNotFoundError(base_csv)
-    history = []
-    contextual_cache = {}
-    if VALIDAR_CORTES or not base_exists:
-        for label, start, end, alpha in CUTS:
-            historic_fit = cutoff_rows(data, start)
-            historic_query = intervalo_nuevo(data, start, end)
-            print(f"Historial | {label} | {len(historic_fit)} horas de ajuste", flush=True)
-            physical = referencia_nueva(historic_fit, historic_query, alpha, contextual_cache)
-            if VALIDAR_CORTES:
-                prior = nuevo_ensamble(data, historic_fit, historic_query, physical, history)
-                changed = predictor_del_ciclo(data, historic_fit, historic_query, prior)
-                y = data.y[historic_query]
-                score_prior, _ = metric_np(prior, y)
-                score_final, rmse = metric_np(changed, y)
-                print(f"{label}: {score_prior:.6f} a {score_final:.6f} | RMSE {np.round(rmse, 5)}", flush=True)
-            history.append((start, historic_query, physical))
-    if base_exists:
-        print(f"Referencia cargada: {base_csv.name}", flush=True)
-        prior = referencia_desde_csv(base_csv, sample, inverse, row, col, len(query))
-    else:
-        print("Entrenando el ensamble de referencia con los archivos oficiales", flush=True)
-        physical = referencia_nueva(fit, query, 1.60, contextual_cache)
-        prior = nuevo_ensamble(data, fit, query, physical, history)
-    print(f"Ciclo diario | {len(fit)} horas oficiales de ajuste | {len(query)} horas de prueba", flush=True)
-    pred = predictor_del_ciclo(data, fit, query, prior)
-    destination = Path(CARPETA_SALIDA) / CSV_NUEVO_CICLO
-    emitir_csv(sample, pred, inverse, row, col, destination)
-    print(f"Tiempo total: {(perf_counter() - tic) / 60:.1f} min", flush=True)
-    return destination
-
-
-
-
-
 def split_scale(x,sigma=3.):
     return gaussian_filter(x.reshape(-1,70,35,x.shape[-1]),(0,sigma,sigma,0),mode='reflect').reshape(x.shape)
-
 
 def exposed_delta(d,query,base,map_candidate,band):
     z = map_candidate-base
@@ -3041,7 +2872,6 @@ PRIOR_INITIAL_TRIALS = {
     'inicio_residual_local': (3,35.,.22,2.5,'simple'),
 }
 
-
 def local_cold_fields(d,q,order,extra=False):
     g = d.x[q]
     if extra:
@@ -3052,7 +2882,6 @@ def local_cold_fields(d,q,order,extra=False):
         fields=g
     spatial=d.ij.reshape(2,70,35)
     return np.stack([[map_coordinates(channel,spatial,order=order,mode='nearest') for channel in frame.transpose(2,0,1)] for frame in fields]).transpose(2,3,0,1).reshape(2450,len(q),-1)
-
 
 def identity_cold_maps(d,fit,query,base,options):
     valid = d.hours[query]==0
@@ -3131,7 +2960,6 @@ def terrain_edges(d,mode):
     weights /= weights.sum(0)
     return np.stack(ids), weights
 
-
 def graph_filter_map(fields,edges):
     idx, weight = edges
     output = np.zeros_like(fields)
@@ -3139,13 +2967,11 @@ def graph_filter_map(fields,edges):
         output += fields[:,other]*coeff[None,:,None]
     return output
 
-
 def connect_weather(d,rows,values,step):
     stamp = d.elapsed[rows]
     tgt = np.searchsorted(stamp,stamp+step).clip(0,len(rows)-1)
     same = (stamp[tgt]==stamp+step)&(stamp[tgt]//24==stamp//24)
     return np.where(same[:,None,None],values[tgt],values)
-
 
 def graph_alternatives(d,fit,query,base):
     w = d.weights(fit,38,.65)
@@ -3180,7 +3006,6 @@ RECURRENT_TERRAIN_TRIALS = {
     'relieve_sin_estado': (0., 37., 8813, 24, (8,16,24)),
 }
 
-
 def topography_terrain(d):
     """Base estática de laderas, valles y exposición a barlovento en varias escalas."""
     dem = d.dem.astype(np.float32) / 1000.
@@ -3202,7 +3027,6 @@ def topography_terrain(d):
     small = F.avg_pool2d(static,5)
     small = (small-small.mean((-2,-1),keepdim=True)) / small.std((-2,-1),keepdim=True).clamp_min(.008)
     return small, high
-
 
 def full_day_drivers(d,fit,w):
     length = len(d.x)
@@ -3229,7 +3053,6 @@ def full_day_drivers(d,fit,w):
                                 exists.mean(1), np.maximum(0,np.cos((hours-17.2)*np.pi/12))))
     return torch.from_numpy(matrix.transpose(0,3,1,2).copy()), torch.from_numpy(climate.astype(np.float32))
 
-
 def sequences_for(d,rows):
     stamp = d.elapsed[rows]
     days = np.unique(stamp//24)
@@ -3242,7 +3065,6 @@ def sequences_for(d,rows):
     fallback = gfs_index[np.arange(len(keys)),valid.argmax(1)][:,None]
     return np.where(valid,gfs_index,fallback),ix,okay
 
-
 class SpatialResidualLayer(nn.Module):
     def __init__(self,width,dilation):
         super().__init__()
@@ -3252,7 +3074,6 @@ class SpatialResidualLayer(nn.Module):
 
     def forward(self,x):
         return x + .5*self.b(F.silu(self.norm(self.a(x))))
-
 
 class TerrainSequenceWRF(nn.Module):
     def __init__(self,channels,width,grid,small,high):
@@ -3288,7 +3109,6 @@ class TerrainSequenceWRF(nn.Module):
         output = low + fine*.35
         return output.reshape(b,t,4,70,35)
 
-
 def terrain_trajectory_maps(d,fit,query,configs,threads=4):
     torch.set_num_threads(threads)
     torch.set_float32_matmul_precision('highest')
@@ -3314,29 +3134,34 @@ def terrain_trajectory_maps(d,fit,query,configs,threads=4):
         opt = torch.optim.AdamW(net.parameters(),lr=.0014,weight_decay=.054)
         schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt,T_max=max(checkpoints),eta_min=.0002)
         batch_size = 6
-        for epoch in range(1,max(checkpoints)+1):
-            net.train()
-            for ix in torch.randperm(len(train_gfs)).split(batch_size):
-                context = x[train_gfs[ix]]
-                phase = clock[train_gfs[ix]]
-                goal = target[train_y[ix]]
-                wt = loss_w[ix]
-                rate = .13 * torch.rand(len(ix),1,1,1,1)
-                other = (wt.flip(0)>0)[:, :, None, None, None]
-                goal = goal.lerp(goal.flip(0),rate*other)
-                context = context.lerp(context.flip(0),rate*other) + torch.randn(1,1,x.shape[1],1,1)*.017
-                output = net(context,phase)
-                per_time = ((output-goal).square()*v_weight).mean((2,3,4))
-                loss = (per_time*wt).sum()/wt.sum().clamp_min(.02)
-                opt.zero_grad(set_to_none=True)
-                loss.backward()
-                nn.utils.clip_grad_norm_(net.parameters(),2.)
-                opt.step()
-            schedule.step()
+        checkpoint = RUTA_PESOS / 'relieve_recurrente.pt' if RUTA_PESOS else None
+        if checkpoint and USAR_PESOS:
+            net.load_state_dict(torch.load(checkpoint, map_location='cpu', weights_only=True))
+        epochs = (max(checkpoints),) if checkpoint and USAR_PESOS else range(1, max(checkpoints)+1)
+        for epoch in epochs:
+            if not (checkpoint and USAR_PESOS):
+                net.train()
+                for ix in torch.randperm(len(train_gfs)).split(batch_size):
+                    context = x[train_gfs[ix]]
+                    phase = clock[train_gfs[ix]]
+                    goal = target[train_y[ix]]
+                    wt = loss_w[ix]
+                    rate = .13 * torch.rand(len(ix),1,1,1,1)
+                    other = (wt.flip(0)>0)[:, :, None, None, None]
+                    goal = goal.lerp(goal.flip(0),rate*other)
+                    context = context.lerp(context.flip(0),rate*other) + torch.randn(1,1,x.shape[1],1,1)*.017
+                    output = net(context,phase)
+                    per_time = ((output-goal).square()*v_weight).mean((2,3,4))
+                    loss = (per_time*wt).sum()/wt.sum().clamp_min(.02)
+                    opt.zero_grad(set_to_none=True)
+                    loss.backward()
+                    nn.utils.clip_grad_norm_(net.parameters(),2.)
+                    opt.step()
+                schedule.step()
+                if checkpoint and epoch == max(checkpoints):
+                    torch.save(net.state_dict(), checkpoint)
             if epoch in checkpoints:
                 net.eval()
-                if len(fit) == len(d.y) and epoch == max(checkpoints):
-                    save_neural("relieve_recurrente", net)
                 with torch.inference_mode():
                     value = torch.cat([net(x[ids],clock[ids]) for ids in np.array_split(test_gfs,max(1,(len(test_gfs)+7)//8))])
                     value = value.numpy().transpose(0,1,3,4,2).reshape(len(test_gfs),8,2450,4)
@@ -3409,8 +3234,6 @@ REGIMEN_CONFIG = {
     ]
 }
 
-REGIMEN_CSV = 'submission_pucp_ajuste_fino.csv'
-
 def modelo_regimen_relieve(data, fit, query, base):
     with threadpool_limits(limits=HILOS_CPU, user_api="blas"):
         maps = identity_cold_maps(data, fit, query, base, {k: PRIOR_INITIAL_TRIALS[k] for k in REGIMEN_CONFIG["start"]})
@@ -3418,91 +3241,22 @@ def modelo_regimen_relieve(data, fit, query, base):
         maps.update(terrain_trajectory_maps(data, fit, query, {"relieve_recurrente": RECURRENT_TERRAIN_TRIALS["relieve_recurrente"]}, HILOS_CPU))
         return start_and_phase_maps(data, query, base, maps, REGIMEN_CONFIG["start"], REGIMEN_CONFIG["phase"])
 
-def ejecutar_regimen_relieve():
-    tic = perf_counter()
-    folder = find_data(Path(CARPETA_DATOS) if CARPETA_DATOS else None)
-    data = WeatherData(folder)
-    configure(folder, HILOS_CPU)
-    template, needed, inverse, row, col = read_template(folder)
-    query = needed.numpy()
-    prior_file = Path(CSV_BASE_050211) if CSV_BASE_050211 else folder / CSV_NUEVO_CICLO
-    if CSV_BASE_050211 and not prior_file.is_file():
-        raise FileNotFoundError(prior_file)
-    if not prior_file.is_file():
-        print("Reentrenando el modelo del ciclo diario a partir de los datos oficiales", flush=True)
-        prior_file = ejecutar_ciclo()
-    base = referencia_desde_csv(prior_file, template, inverse, row, col, len(query))
-    print(f"Referencia para el ajuste: {prior_file.name}", flush=True)
-    fit = np.arange(len(data.y), dtype=np.int64)
-    print(f"Entrenamiento final: {len(fit)} horas | {len(query)} horas evaluadas", flush=True)
-    adjusted = modelo_regimen_relieve(data, fit, query, base)
-    output = Path(CARPETA_SALIDA) / REGIMEN_CSV
-    emitir_csv(template, adjusted, inverse, row, col, output)
-    print(f"Tiempo total: {(perf_counter() - tic) / 60:.1f} min", flush=True)
-    return output
-
-
-'''
-
-VALLEYS_SOURCE = r'''
-"""Hackathon IA PUCP 2026 · Valles y exposición al viento.
-
-Requiere NumPy, SciPy, pandas y threadpoolctl.
-
-Uso desde una terminal con los cuatro datos oficiales y el CSV de Ajuste Fino:
-
-    python PUCP_Valles_y_Exposicion.py --datos ./data --base ./submission_pucp_ajuste_fino.csv
-
-En Colab puedes pegar el código completo en una celda. Sube el CSV de Ajuste
-Fino a /content o /content/data. Los datos oficiales se descargan de Kaggle
-cuando no hay una copia local (carpeta o ZIP).
-Produce submission_pucp_valles_exposicion.csv. No envía nada a Kaggle.
-
-La rama dinámica calibra desplazamiento, evolución y canalización del viento.
-La rama física incorpora exposición orográfica, ventilación, insolación potencial
-y depresión del punto de rocío. Ambos coeficientes se ajustaron con predicciones
-fuera de muestra del modelo anterior, generadas en cortes cronológicos.
-
---historial-oof permite reestimar los coeficientes con los siete archivos
-base50276_*.npz, con claves query (índices de train.npz) y pred (WRF previsto
-sin usar las etiquetas del bloque), usando las fechas del protocolo original.
-
-Referencias de las variables derivadas:
-  Dujardin y Lehning, Wind-Topo, 10.1002/qj.4265
-  Dujardin y Lehning, adaptación del viento al terreno, 10.1175/AIES-D-22-0034.1
-  Ding et al., normalización direccional, 10.1029/2025EA004991
-  Fiddes y Gruber, TopoSCALE, 10.5194/gmd-7-387-2014
-"""
-
-
-
-import argparse
-import importlib.util
-import shutil
-import subprocess
-import sys
-from collections import defaultdict, namedtuple
-from contextlib import contextmanager
-from pathlib import Path
-from tempfile import TemporaryDirectory
-from zipfile import BadZipFile, ZipFile
 
 import numpy as np
-import pandas as pd
+
 from scipy.ndimage import gaussian_filter, map_coordinates
-from threadpoolctl import threadpool_limits
 
-REF = np.array([25.360, 2.0652, 2.6776, 2.0876], dtype=np.float32)
-SCALE = np.array([REF[0], REF[1], 2.4, 2.4], dtype=np.float32)
+VALLE_REF = np.array([25.360, 2.0652, 2.6776, 2.0876], dtype=np.float32)
+
+VALLE_SCALE = np.array([VALLE_REF[0], VALLE_REF[1], 2.4, 2.4], dtype=np.float32)
+
 SHAPE = (70, 35)
+
 STEPS = (1, 2, 4, 7)
-Calibration = namedtuple("Calibration", "name quarter days penalty alpha angle")
-
-
 
 DYN_WEIGHT = 0.36
-PHYS_WEIGHT = np.array([0.25, 0.1, 0.2, 0.2], dtype=np.float32)
 
+PHYS_WEIGHT = np.array([0.25, 0.1, 0.2, 0.2], dtype=np.float32)
 
 GEO_COEFFICIENTS = np.array([[-2.93647721e-02,  4.95124646e-02,  3.33330892e-02, -6.72395751e-02,  7.47238845e-02,  4.71813791e-03,
    1.02332801e-01,  5.23406453e-02, -3.84863652e-02,  5.66577306e-03, -6.42863661e-02,  3.26831527e-02,
@@ -3516,7 +3270,6 @@ GEO_COEFFICIENTS = np.array([[-2.93647721e-02,  4.95124646e-02,  3.33330892e-02,
  [-7.64369266e-03,  9.17220339e-02,  3.84018123e-02, -6.02045804e-02, -5.90717830e-02, -6.57323908e-05,
   -1.54178124e-02,  3.57037000e-02,  6.67281589e-03, -1.39371837e-02, -4.33386937e-02,  4.79554273e-02,
    4.25167056e-03, -1.25820069e-02, -6.09183349e-02, -3.52786221e-02, -2.74565648e-02]], dtype=np.float32)
-
 
 PHYS_COEFFICIENTS = np.array([[[ 8.15810112e-04, -2.36058980e-03,  2.07726425e-03,  7.20669923e-05,  5.33594750e-03,  1.01044192e-03],
   [-1.28620286e-02,  3.39439022e-04, -7.67441886e-03, -5.70062548e-03,  2.52165832e-03,  3.12429131e-03],
@@ -3738,21 +3491,17 @@ PHYS_COEFFICIENTS = np.array([[[ 8.15810112e-04, -2.36058980e-03,  2.07726425e-0
   [-2.28343578e-03,  3.65293672e-04,  1.32701015e-02,  2.14346498e-03, -1.07617872e-02,  1.03033278e-02],
   [-3.96479387e-03,  1.98520906e-03,  2.89347838e-03,  9.09878814e-04, -2.64136982e-03, -7.56245945e-03]]], dtype=np.float32)
 
-
 def lookup(times, requested, fallback):
     index = np.searchsorted(times, requested).clip(0, len(times) - 1)
     return np.where(times[index] == requested, index, fallback)
 
-
 def smooth(fields, sigma):
     return gaussian_filter(fields, (0, sigma, sigma, 0), mode="nearest")
-
 
 def dewpoint(relative_humidity, temperature):
     celsius = temperature - 273.15
     gamma = np.log(np.clip(relative_humidity / 100, .005, 1.)) + 17.625 * celsius / (243.04 + celsius)
     return 273.15 + 243.04 * gamma / (17.625 - gamma)
-
 
 def solar_axis(doy, hour, latitude, longitude):
     hour_angle = (15 * (hour - 12) + longitude) * np.pi / 180
@@ -3762,7 +3511,6 @@ def solar_axis(doy, hour, latitude, longitude):
     north = np.cos(latitude) * np.sin(declination) - np.sin(latitude) * np.cos(declination) * np.cos(hour_angle)
     up = np.sin(latitude) * np.sin(declination) + np.cos(latitude) * np.cos(declination) * np.cos(hour_angle)
     return east, north, up
-
 
 class Terrain:
     def __init__(self, dem, latitude, longitude):
@@ -3802,12 +3550,11 @@ class Terrain:
         second = self.horizon[(lo + 1) % 24, iy, ix]
         return ((1 - frac) * first + frac * second).astype(np.float32)
 
-
 class Predictors:
-    def __init__(self, directory):
+    def __init__(self, directory, nueva_serie=None):
         with (
             np.load(directory / "train.npz", allow_pickle=False) as train,
-            np.load(directory / "test.npz", allow_pickle=False) as test,
+            np.load(nueva_serie or (directory / "test.npz"), allow_pickle=False) as test,
         ):
             text_times = np.r_[train["times"], test["times"]].astype(str)
             self.truth = train["Y"].astype(np.float32)
@@ -3847,7 +3594,7 @@ class Predictors:
         following = self.projected[self.same_cycle(rows, 3)]
         start = self.projected[self.same_cycle(rows, -hour.flatten())]
         base_low = smooth(forecast, 3.2)
-        base_detail = (forecast - base_low) / SCALE
+        base_detail = (forecast - base_low) / VALLE_SCALE
         driver = .7 * current[..., 2:] + .3 * start[..., 2:]
         speed = np.linalg.norm(driver, axis=-1)
         base_speed = np.linalg.norm(base_low[..., 2:], axis=-1)
@@ -3888,7 +3635,7 @@ class Predictors:
         a = lambda x: np.sum(x * axis, axis=-1)
         b = lambda x: np.sum(x * cross, axis=-1)
         p = lambda x: np.broadcast_to(x, current.shape[:-1])
-        delta = (current - forecast) / SCALE
+        delta = (current - forecast) / VALLE_SCALE
         projections = [
             np.ones_like(speed), *phases, (day - 130) / 50, sunlight, dry / 7 - .7,
             (base_dry - dry) / 7, dtemp, heat, moist, thermal_gradient, divergence, vorticity,
@@ -3911,7 +3658,6 @@ class Predictors:
         x = np.stack([p(z) for z in projections], axis=-1).astype(np.float32).clip(-5, 5)
         return x, axis.astype(np.float32)
 
-
 def rotate(values, axis, undo=False):
     east, north = np.moveaxis(axis, -1, 0)
     u, v = np.moveaxis(values, -1, 0)
@@ -3919,43 +3665,10 @@ def rotate(values, axis, undo=False):
         return np.stack((east * u - north * v, north * u + east * v), axis=-1)
     return np.stack((east * u + north * v, east * v - north * u), axis=-1)
 
-
 def phase_weights(hours):
     z = np.exp(-.5 * ((hours[:, None] - np.array([0, 6.5, 14, 21])) / 3.1) ** 2)
     z[hours == 0] = (1, 0, 0, 0)
     return (z / z.sum(axis=1, keepdims=True)).astype(np.float32)
-
-
-def summarize(data, rows, base):
-    x, axis = data.pack(rows, base)
-    goal = (data.truth[rows] - base) / SCALE
-    y = np.concatenate((goal, rotate(goal[..., 2:], axis)), axis=-1)
-    features = x.reshape(len(rows), -1, x.shape[-1])
-    truth = y.reshape(len(rows), -1, y.shape[-1])
-    # Cada hora representa el dominio completo. Su matriz evita guardar todos los píxeles.
-    g = features.transpose(0, 2, 1) @ features / features.shape[1]
-    b = features.transpose(0, 2, 1) @ truth / features.shape[1]
-    return g, b
-
-
-def fit_coefficients(data, history, test_start, params):
-    indices = np.concatenate([q for q, _, _ in history])
-    valid = data.times[indices] < test_start - 23
-    indices = indices[valid]
-    gram = np.concatenate([g for _, g, _ in history])[valid].astype(np.float64)
-    rhs = np.concatenate([b for _, _, b in history])[valid].astype(np.float64)
-    weight = np.exp2((data.times[indices] - data.times[indices].max()) / (24 * params.days))
-    if params.quarter:
-        weight = weight[:, None] * phase_weights(data.hours[indices])
-    else:
-        weight = weight[:, None]
-    weight /= weight.sum(0)
-    normal = np.einsum("nt,nij->tij", weight, gram)
-    observed = np.einsum("nt,nij->tij", weight, rhs)
-    penalty = params.penalty * np.eye(normal.shape[-1])
-    coeff = np.linalg.solve(normal + penalty, observed)
-    return coeff.astype(np.float32)
-
 
 def prediction(x, axis, phase, coefficients, angle):
     if len(coefficients) == 1:
@@ -3965,8 +3678,7 @@ def prediction(x, axis, phase, coefficients, angle):
         per_time = per_time.reshape(len(phase), coefficients.shape[1], coefficients.shape[2])
         solved = np.einsum("nyxi,nij->nyxj", x, per_time, optimize=True)
     wind = (1 - angle) * solved[..., 2:4] + angle * rotate(solved[..., 4:], axis, undo=True)
-    return np.concatenate((solved[..., :2], wind), axis=-1) * SCALE
-
+    return np.concatenate((solved[..., :2], wind), axis=-1) * VALLE_SCALE
 
 def valley_geometry(dem):
     sy, sx = np.gradient(gaussian_filter(dem, 1.4))
@@ -3980,9 +3692,8 @@ def valley_geometry(dem):
     valley = ((.20 - tpi) / .75).clip(0, 1)
     return normal, coherence, valley
 
-
 def terrain_terms(data, rows, baseline, wind_mode=False):
-    original = baseline / REF
+    original = baseline / VALLE_REF
     low = smooth(original, 3)
     stamps = data.times[rows]
     hour = data.hours[rows]
@@ -4008,228 +3719,24 @@ def terrain_terms(data, rows, baseline, wind_mode=False):
         normal, coherence, valley = valley_geometry(data.terrain.dem)
         tangent = np.stack((-normal[..., 1], normal[..., 0]), axis=-1)
         vector = baseline[..., 2:]
-        wind_detail = (original - low)[..., 2:] * REF[2:]
+        wind_detail = (original - low)[..., 2:] * VALLE_REF[2:]
         gfs = data.projected[rows, :, :, 2:]
         strength = (coherence * valley)[None, :, :, None]
         around = (np.sum(vector * normal, axis=-1, keepdims=True) * normal * strength)
         along = np.sum(wind_detail * tangent, axis=-1, keepdims=True) * tangent * strength
         background = np.sum((gfs - vector) * normal, axis=-1, keepdims=True) * normal * strength
         gfs_flow = np.linalg.norm(gfs, axis=-1, keepdims=True).clip(0, 5) / 3
-        terms += [zero_thermo(delta, field / REF[2:]) for field in
+        terms += [zero_thermo(delta, field / VALLE_REF[2:]) for field in
                   [around, along, background, background * daylight, around * gfs_flow]]
     design = np.stack(terms, axis=-1).astype(np.float32)
     design[hour == 0] = 0.
     return design
 
-
 def zero_thermo(template, wind):
     return np.concatenate((np.zeros_like(template[..., :2]), wind), axis=-1)
 
-
-def compressed(geometry, error):
-    x = geometry.reshape(-1, 4, geometry.shape[-1]).transpose(1, 0, 2)
-    r = (error / REF).reshape(-1, 4).T
-    cov = np.matmul(x.transpose(0, 2, 1), x) / x.shape[1]
-    cross = np.einsum("vnk,vn->vk", x, r) / x.shape[1]
-    return cov, cross
-
-
-def estimate(previous, penalty, days):
-    weight = np.exp2((np.array([p[0] for p in previous]) - previous[-1][0]) / (24 * days))
-    gram = np.average([p[1] for p in previous], axis=0, weights=weight)
-    rhs = np.average([p[2] for p in previous], axis=0, weights=weight)
-    return np.linalg.solve(gram + penalty * np.eye(rhs.shape[-1]), rhs[..., None])[..., 0].astype(np.float32)
-
-
 def vector_update(design, coeff):
-    return np.einsum("nhwvk,vk->nhwv", design, coeff, optimize=True) * REF
-
-
-
-BASE_FILENAME = "submission_pucp_ajuste_fino.csv"
-OUT_FILENAME = "submission_pucp_valles_exposicion.csv"
-COMPETITION = "hackathon-ia-pucp-2026"
-OFFICIAL_FILES = ("train.npz", "test.npz", "static.npz", "sample_submission.csv")
-COLUMNS = ["id", "RH", "T", "U", "V"]
-HISTORY_CUTS = {
-    "marzo_abril": ("2024032700", "2024041000"),
-    "abril": ("2024041000", "2024042400"),
-    "abril_extra": ("2024042400", "2024050100"),
-    "mayo1": ("2024050100", "2024051600"),
-    "mayo": ("2024051600", "2024060100"),
-    "junio1": ("2024060100", "2024061600"),
-    "junio": ("2024061600", "2024070100"),
-}
-
-
-def data_folders(path):
-    roots = [path] if path else [Path("/content/data"), Path("data"), Path("tmp/datos_oficiales"),
-                                 Path.cwd(), Path("/content"), Path("/kaggle/input/competitions") / COMPETITION,
-                                 Path("/kaggle/input") / COMPETITION]
-    roots = list(dict.fromkeys(directory.resolve() for directory in roots if directory.is_dir()))
-    seen = set()
-    for depth in range(3):
-        for directory in roots:
-            if directory not in seen:
-                seen.add(directory)
-                yield directory
-        if depth == 2:
-            break
-        roots = [item for directory in roots for item in sorted(directory.iterdir())
-                 if item.is_dir() and not item.is_symlink()
-                 and not item.name.startswith(".") and item.name != "drive"]
-
-
-def download_official_data():
-    if importlib.util.find_spec("kagglehub") is None:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "kagglehub"])
-    import kagglehub
-
-    print(f"Buscando los datos oficiales en Kaggle ({COMPETITION})...", flush=True)
-    try:
-        downloaded = Path(kagglehub.competition_download(COMPETITION))
-    except Exception as exc:
-        raise RuntimeError(
-            "Kaggle no pudo entregar los datos oficiales. Verifica que tu cuenta haya aceptado las reglas "
-            "de la competencia y que Colab tenga acceso al secreto KAGGLE_API_TOKEN. "
-            "También puedes indicar un ZIP local con --datos."
-        ) from exc
-    for directory in data_folders(downloaded):
-        if all((directory / name).is_file() for name in OFFICIAL_FILES):
-            return directory
-    raise FileNotFoundError(f"La descarga en {downloaded} no contiene {', '.join(OFFICIAL_FILES)}.")
-
-
-@contextmanager
-def choose_data(path):
-    if path and not path.exists():
-        raise FileNotFoundError(f"La ruta de --datos no existe: {path}")
-    folders = []
-    for directory in data_folders(path):
-        folders.append(directory)
-        if all((directory / name).is_file() for name in OFFICIAL_FILES):
-            yield directory, directory
-            return
-
-    if path and path.is_file():
-        archives = [path]
-    else:
-        archives = (file for directory in folders for file in sorted(directory.glob("*.zip")))
-    expected = {*OFFICIAL_FILES, BASE_FILENAME}
-    for archive in archives:
-        try:
-            zipped = ZipFile(archive)
-        except BadZipFile:
-            if path and path.is_file():
-                raise ValueError(f"El archivo de --datos no es un ZIP válido: {archive}") from None
-            continue
-        with zipped:
-            members = defaultdict(list)
-            for item in zipped.infolist():
-                name = item.filename.replace("\\", "/").rsplit("/", 1)[-1]
-                if not item.is_dir() and name in expected:
-                    members[name].append(item)
-            if not all(len(members[name]) == 1 for name in OFFICIAL_FILES):
-                continue
-            with TemporaryDirectory(prefix="pucp_datos_") as temporary:
-                directory = Path(temporary)
-                for name, matches in members.items():
-                    if len(matches) == 1:
-                        with zipped.open(matches[0]) as source, (directory / name).open("wb") as result:
-                            shutil.copyfileobj(source, result)
-                print(f"Datos oficiales extraídos de {archive}", flush=True)
-                yield directory, archive.parent
-                return
-
-    if path is None:
-        directory = download_official_data()
-        yield directory, directory
-        return
-
-    missing = ", ".join(OFFICIAL_FILES)
-    if folders:
-        closest = max(folders, key=lambda folder: sum((folder / name).is_file() for name in OFFICIAL_FILES))
-        absent = [name for name in OFFICIAL_FILES if not (closest / name).is_file()]
-        if len(absent) < len(OFFICIAL_FILES):
-            missing = ", ".join(absent)
-            raise FileNotFoundError(f"Faltan {missing} en {closest}. Completa esa carpeta o indica el ZIP oficial en --datos.")
-    raise FileNotFoundError(f"No se encontraron los datos oficiales ({missing}). "
-                            "Sube el ZIP a /content o indica la ruta de los datos con --datos.")
-
-
-def choose_base(path, directory, nearby):
-    options = [path] if path else [directory / BASE_FILENAME, nearby / BASE_FILENAME,
-                                   Path.cwd() / BASE_FILENAME, Path("/content") / BASE_FILENAME,
-                                   Path("/content/data") / BASE_FILENAME, Path("data") / BASE_FILENAME,
-                                   Path("output/pucp_regimen_relieve") / BASE_FILENAME]
-    for file in options:
-        if file.is_file():
-            return file
-    raise FileNotFoundError(f"Sube {BASE_FILENAME} a /content o indica su ruta con --base.")
-
-
-def load_template(data, directory, base_path):
-    template = pd.read_csv(directory / "sample_submission.csv", dtype={"id": str})
-    base_frame = pd.read_csv(base_path, dtype={"id": str})
-    if list(template) != COLUMNS or list(base_frame) != COLUMNS or len(template) != 646800:
-        raise ValueError("CSV inválido. Se esperan 646 800 IDs y columnas id,RH,T,U,V.")
-    if not template.id.is_unique or not base_frame.id.is_unique:
-        raise ValueError("Hay IDs duplicados.")
-    if len(base_frame) != len(template) or not template.id.isin(base_frame.id).all():
-        raise ValueError("El CSV anterior debe cubrir exactamente los IDs de la plantilla.")
-    if not template.id.str.fullmatch(r"\d{10}_\d{2}_\d{2}").all():
-        raise ValueError("Hay IDs de la plantilla con formato inesperado.")
-    parts = template.id.str.split("_", expand=True)
-    row_idx = parts[1].to_numpy(dtype=np.int64)
-    col_idx = parts[2].to_numpy(dtype=np.int64)
-    test_stamps = pd.Index(data.stamps[len(data.truth):])
-    all_times = test_stamps.get_indexer(parts[0])
-    if np.any(all_times < 0):
-        raise ValueError("La plantilla contiene horas que faltan en test.npz.")
-    requested, inverse = np.unique(all_times, return_inverse=True)
-    linear = np.ravel_multi_index((inverse, row_idx, col_idx), (len(requested), *SHAPE))
-    if len(requested) != 264 or len(np.unique(linear)) != len(template):
-        raise ValueError("Se esperaban exactamente 264 mallas WRF completas y sin duplicados.")
-    rows = requested + len(data.truth)
-    if np.any(data.hours[rows] % 3 != 0):
-        raise ValueError("La plantilla contiene una hora UTC fuera del ciclo trihorario.")
-    previous = base_frame.set_index("id").loc[template.id, COLUMNS[1:]].to_numpy(dtype=np.float32)
-    if not np.isfinite(previous).all() or np.any((previous[:, 0] < 0) | (previous[:, 0] > 100)):
-        raise ValueError("Predicciones anteriores no válidas.")
-    anchor = np.empty((len(rows), *SHAPE, 4), dtype=np.float32)
-    anchor[inverse, row_idx, col_idx] = previous
-    return template, rows, anchor, (inverse, row_idx, col_idx)
-
-
-def recalculate(directory, data, cutoff):
-    geo = []
-    physical = []
-    seen = set()
-    for cut, (start, end) in HISTORY_CUTS.items():
-        with np.load(directory / f"base50276_{cut}.npz", allow_pickle=False) as stored:
-            q = stored["query"]
-            anchor = stored["pred"].reshape(-1, *SHAPE, 4).astype(np.float32)
-        if q.ndim != 1 or len(q) != len(anchor) or not np.issubdtype(q.dtype, np.integer):
-            raise ValueError(f"Forma incompatible en el historial {cut}.")
-        if (q < 0).any() or (q >= len(data.truth)).any() or np.any(np.diff(q) <= 0) or seen.intersection(q):
-            raise ValueError(f"Los índices del historial {cut} están repetidos o no pertenecen a train.npz.")
-        if not np.all((data.stamps[q] >= start) & (data.stamps[q] < end) & (data.hours[q] % 3 == 0)):
-            raise ValueError(f"Fechas incompatibles con el corte {cut}.")
-        seen.update(q.tolist())
-        allowed = data.times[q] < cutoff - 23
-        if allowed.any():
-            ids, base = q[allowed], anchor[allowed]
-            geometry = terrain_terms(data, ids, base, wind_mode=True)
-            gram, rhs = compressed(geometry, data.truth[ids] - base)
-            geo.append((data.times[ids].mean(), gram, rhs))
-            physical.append((ids, *summarize(data, ids, base)))
-    if len(geo) < 2:
-        raise ValueError("El ajuste requiere al menos dos cortes históricos fuera de muestra.")
-    b_geo = estimate(geo, .006, 1000)
-    config = Calibration("por_fase", True, 55, .12, None, .75)
-    b_phys = fit_coefficients(data, physical, cutoff, config)
-    return b_geo, b_phys
-
+    return np.einsum("nhwvk,vk->nhwv", design, coeff, optimize=True) * VALLE_REF
 
 def forecast_candidate(data, rows, base, geometry_coeff, physical_coeff):
     geometry = vector_update(terrain_terms(data, rows, base, wind_mode=True), geometry_coeff)
@@ -4242,41 +3749,9 @@ def forecast_candidate(data, rows, base, geometry_coeff, physical_coeff):
     return adjusted
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--datos", type=Path, help="Carpeta o ZIP de los datos oficiales.")
-    parser.add_argument("--base", type=Path, help="CSV de la versión de 0.50276.")
-    parser.add_argument("--salida", type=Path, default=Path(OUT_FILENAME))
-    parser.add_argument("--historial-oof", type=Path, help="Reajusta con predicciones históricas fuera de muestra.")
-    args = parser.parse_args(argv)
-    with choose_data(args.datos) as (directory, nearby), threadpool_limits(limits=4, user_api="blas"):
-        base_file = choose_base(args.base, directory, nearby)
-        if args.salida.resolve() == base_file.resolve():
-            raise ValueError("Usa nombres distintos para el CSV anterior y el CSV nuevo.")
-        data = Predictors(directory)
-        template, rows, base, points = load_template(data, directory, base_file)
-        coeff = (GEO_COEFFICIENTS, PHYS_COEFFICIENTS)
-        if args.historial_oof is not None:
-            coeff = recalculate(args.historial_oof, data, data.times[rows].min())
-        candidate = forecast_candidate(data, rows, base, *coeff)
-    values = candidate[points]
-    if values.shape != (646800, 4) or not np.isfinite(values).all():
-        raise ValueError("El resultado no cumple el tamaño o contiene valores no finitos.")
-    template[COLUMNS[1:]] = values
-    args.salida.parent.mkdir(parents=True, exist_ok=True)
-    incomplete = args.salida.with_suffix(args.salida.suffix + ".tmp")
-    template.to_csv(incomplete, index=False, float_format="%.4f", lineterminator="\n")
-    incomplete.replace(args.salida)
-    print(f"CSV de Kaggle: {args.salida.resolve()} | {len(template):,} filas")
-
-
-'''
-
-"""Ajuste multivariable de trayectorias WRF con confianza dependiente del horizonte."""
-
 import numpy as np
-from scipy.linalg import cho_factor, cho_solve
 
+from scipy.linalg import cho_factor, cho_solve
 
 def block_tridiagonal(operations, rhs, off_diagonal):
     factors = []
@@ -4293,7 +3768,6 @@ def block_tridiagonal(operations, rhs, off_diagonal):
     for i in range(len(values)-2, -1, -1):
         output[i] -= factors[i] @ output[i+1]
     return np.asarray(output)
-
 
 def constrained_trajectory(data, query, latent, dynamic, intensity, anisotropic):
     times = data.elapsed[query]
@@ -4333,169 +3807,333 @@ def constrained_trajectory(data, query, latent, dynamic, intensity, anisotropic)
         predicted[wi] = block_tridiagonal(diag, response, lower)
     return predicted
 
-
-FINAL_STATES = {
-    "estado_meteo": (32, .93, .23, .22, 39., "dia", True),
-    "estado_persistente": (32, .54, .34, .16, 46., "dia", True),
-    "estado_amplio": (48, .78, .32, .21, 38., "dia", True),
-    "estado_control": (32, .93, .23, .22, 39., "dia", False),
-}
-
-
-def dynamic_final(core, data, fit, query, base, configurations):
-    rank_max = max(setting[0] for setting in configurations.values())
-    climate, error, full_basis = core.sparse_basis(data, fit, rank_max)
-    actual = base / core.REF_NUM - climate[data.hours[query]]
-    rows = np.r_[fit, query]
-    maps = {}
-    cached = {}
-    for name, (rank, scale, reg, pers, days, mode, hetero) in configurations.items():
-        key = (rank, reg, pers, days, mode)
-        if key not in cached:
-            basis = full_basis[..., :rank]
-            w = data.weights(fit, days, .68)
-            train_signal = np.einsum("npv,vpr->nvr", error, basis)
-            std = np.sqrt(np.average(train_signal ** 2, axis=0, weights=w)).clip(.25)
-            y = (train_signal / std).reshape(len(fit), -1)
-            start = (np.einsum("npv,vpr->nvr", actual, basis) / std).reshape(len(query), -1)
-            drivers = core.state_input(data, rows, fit, w, mode)
-            ts = core.transitions(data, fit, query, y, drivers, w, reg, pers)
-            cached[key] = basis, std, start, ts
-        basis, std, start, ts = cached[key]
-        adjust = constrained_trajectory(data, query, start, ts, scale, hetero) - start
-        pred = base + np.einsum("nvr,vpr->npv", adjust.reshape(len(query), 4, rank) * std, basis) * core.REF_NUM
-        pred[..., 0].clip(0, 100, out=pred[..., 0])
-        maps[name] = pred
-    return maps
-
-
-SELECTED_STATES = FINAL_STATES
-SELECTED_STATE = 'estado_persistente'
-HUMIDITY_BLEND, WIND_BLEND = (0.42, 0.3)
-PRESERVE_MIDNIGHT_RH = False
-
-
-def final_adjustment(core, data, fit, query, anchor):
-    print("Ajuste final | Trayectoria multivariable con incertidumbre por horizonte", flush=True)
-    projected = dynamic_final(core, data, fit, query, anchor, SELECTED_STATES)[SELECTED_STATE]
-    h = data.hours[query]
-    updated = anchor.copy()
-    humidity = h > 0 if PRESERVE_MIDNIGHT_RH else np.ones(len(h), dtype=bool)
-    late = h >= 18
-    updated[humidity, :, 0] += HUMIDITY_BLEND * (projected[humidity, :, 0] - anchor[humidity, :, 0])
-    updated[late, :, 2:] += WIND_BLEND * (projected[late, :, 2:] - anchor[late, :, 2:])
-    updated[..., 0].clip(0, 100, out=updated[..., 0])
-    return updated
-
-
-def module_from_source(name, source):
-    import types
-
-    module = types.ModuleType(name)
-    sys.modules[name] = module
-    exec(compile(source, name, "exec"), module.__dict__)
-    return module
-
-
 def round_submission_maps(values):
     # Respeta la precisión de los CSV intermedios originales, trabajando en memoria.
     return np.round(values.astype(np.float64), 4).astype(np.float32)
 
 
-def train_reference(core, folder, threads):
-    core.HILOS_CPU = threads
-    core.configure(folder, threads)
-    data = core.WeatherData(folder)
-    template, ids, inverse, row, col = core.read_template(folder)
+
+def trayectoria_referencia(data, fit, query, anchor):
+    # El ensamble anterior calculaba 48 modos principales y usaba los primeros 32.
+    rank = 32
+    climate, error, full_basis = sparse_basis(data, fit, 48)
+    basis = full_basis[..., :rank]
+    actual = anchor / REF_NUM - climate[data.hours[query]]
+    weights = data.weights(fit, 46., .68)
+    signal = np.einsum('npv,vpr->nvr', error, basis)
+    std = np.sqrt(np.average(signal**2, axis=0, weights=weights)).clip(.25)
+    state = (signal/std).reshape(len(fit), -1)
+    start = (np.einsum('npv,vpr->nvr', actual, basis)/std).reshape(len(query), -1)
+    drivers = state_input(data, np.r_[fit, query], fit, weights, 'dia')
+    dynamic = transitions(data, fit, query, state, drivers, weights, .34, .16)
+    adjust = constrained_trajectory(data, query, start, dynamic, .54, True) - start
+    projected = anchor + np.einsum('nvr,vpr->npv', adjust.reshape(-1,4,rank)*std, basis) * REF_NUM
+    projected[...,0] = projected[...,0].clip(0,100)
+    updated = anchor.copy()
+    updated[...,0] += .42*(projected[...,0]-anchor[...,0])
+    late = data.hours[query]>=18
+    updated[late,:,2:] += .30*(projected[late,:,2:]-anchor[late,:,2:])
+    updated[...,0] = updated[...,0].clip(0,100)
+    return updated
+
+
+import numpy as np
+
+
+def log_saturacion(t):
+    c = np.clip(t,230,325) - 273.15
+    return 17.67*c/(243.5+c)
+
+
+def inicio_interpolado(d,fit,query,base,parametros=None,cargar=False):
+    """Aprende el operador horizontal de inicialización a las 00 UTC."""
+    train=fit[d.hours[fit]==0]
+    iq=np.flatnonzero(d.hours[query]==0)
+    out=base.copy()
+    if not len(iq):
+        return out
+    ids=np.r_[train,query[iq]]
+    n=len(train)
+    raw=d.x[ids]
+    rh,t,u,v=np.moveaxis(raw,-1,0)
+    vap=np.log(rh.clip(1,100)/100)+log_saturacion(t)
+    fields=np.stack((rh/25,(t-275)/3,u/2,v/2,vap*4),-1)
+    truth=d.y[train]
+    target=np.stack((truth[...,0]/25,(truth[...,1]-275)/3,truth[...,2]/2,truth[...,3]/2,
+                     4*(np.log(truth[...,0].clip(1,100)/100)+log_saturacion(truth[...,1]))),-1)
+    wt=np.exp2((d.elapsed[train]-d.elapsed[fit[-1]])/(24*56)).astype(np.float32)
+    wt/=wt.sum()
+    prior=np.empty((len(iq),2450,5),np.float32)
+    for start in range(0,2450,72):
+        sel=np.arange(start,min(start+72,2450))
+        yi,xi=d.ij[:,sel]
+        i,j=np.floor(yi).astype(int),np.floor(xi).astype(int)
+        fy,fx=yi-i,xi-j
+        def at(dy,dx):
+            return fields[:,(i+dy).clip(0,16),(j+dx).clip(0,12)].transpose(1,0,2)
+        corners = [at(0,0),at(0,1),at(1,0),at(1,1)]
+        weights=[(1-fy)*(1-fx),(1-fy)*fx,fy*(1-fx),fy*fx]
+        central=sum(w.astype(np.float32)[:,None,None]*c for w,c in zip(weights,corners))
+        # Las cuatro celdas centrales y su contorno describen la curvatura cerca de las crestas.
+        inputs=[central,*[c-central for c in corners]]
+        for di,dj in ((-1,0),(-1,1),(2,0),(2,1),(0,-1),(1,-1),(0,2),(1,2)):
+            inputs.append((at(di,dj)-central)*.5)
+        x=np.concatenate(inputs,-1)
+        clave = f'inicio_{start}'
+        if cargar:
+            mean, sd, centro_z, ym, coef = (parametros[f'{clave}_{k}'] for k in ('media','escala','centro','sesgo','coef'))
+            z = ((x - mean) / sd).clip(-5, 5)
+            z = np.concatenate((z, .33*z[:,:,:5]**2, .33*z[:,:,:5]*z[:,:,1:2]), -1) - centro_z
+        else:
+            residual=target[:,sel].transpose(1,0,2)-central[:,:n]
+            mean=(x[:,:n]*wt[None,:,None]).sum(1,keepdims=True)
+            sd=np.sqrt(((x[:,:n]-mean)**2*wt[None,:,None]).sum(1,keepdims=True)).clip(.14)
+            z=((x-mean)/sd).clip(-5,5)
+            z=np.concatenate((z,.33*z[:,:,:5]**2,.33*z[:,:,:5]*z[:,:,1:2]),-1)
+            centro_z=np.sum(z[:,:n]*wt[None,:,None],axis=1,keepdims=True)
+            z-=centro_z
+            left=z[:,:n].transpose(0,2,1)*wt
+            ym=(residual*wt[None,:,None]).sum(1,keepdims=True)
+            penalty=.65*np.eye(z.shape[-1],dtype=np.float32)
+            penalty[:5,:5]*=.24
+            coef=np.linalg.solve(left@z[:,:n]+penalty,left@(residual-ym))
+            if parametros is not None:
+                for k, value in zip(('media','escala','centro','sesgo','coef'), (mean,sd,centro_z,ym,coef)):
+                    parametros[f'{clave}_{k}'] = value
+        prior[:,sel]=(central[:,n:]+ym+z[:,n:]@coef).transpose(1,0,2)
+    temp=275+3*prior[...,1]
+    # La temperatura de referencia es una segunda estimación de la saturación local.
+    by_vapor=100*np.exp(prior[...,4]/4-log_saturacion(.5*temp+.5*base[iq,:,1]))
+    out[iq,:,0]=(.50*25*prior[...,0]+.50*by_vapor).clip(0,100)
+    out[iq,:,1]=temp
+    out[iq,:,2:]=prior[...,2:4]*2
+    return out
+
+
+def horas_vecinas(tiempos, fila, salto):
+    """Localiza horas exactas del mismo día dentro de una sola partición."""
+    objetivo = tiempos[fila] + salto
+    indice = np.searchsorted(tiempos, objetivo).clip(0, len(tiempos) - 1)
+    existe = (tiempos[indice] == objetivo) & (objetivo // 24 == tiempos[fila] // 24)
+    return indice, existe
+
+
+def ridge_por_celda(ajuste, objetivo, consulta, pesos, penalizacion, escala_minima, parametros, clave, cargar):
+    """Una regresión regularizada por celda, compartida por las cuatro salidas."""
+    if cargar:
+        media, centro, escala, beta = (parametros[f'{clave}_{k}'] for k in ('media','sesgo','escala','coef'))
+    else:
+        peso = pesos[None, :, None]
+        media = (ajuste * peso).sum(1, keepdims=True)
+        centro = (objetivo * peso).sum(1, keepdims=True)
+        escala = np.sqrt(((ajuste - media)**2 * peso).sum(1, keepdims=True)).clip(escala_minima)
+        z = ((ajuste - media) / escala).clip(-4, 4)
+        izquierda = z.transpose(0, 2, 1) * pesos
+        regularizador = penalizacion * np.eye(z.shape[-1], dtype=np.float32)
+        beta = np.linalg.solve(izquierda @ z + regularizador, izquierda @ (objetivo - centro))
+        if parametros is not None:
+            for k, value in zip(('media','sesgo','escala','coef'), (media,centro,escala,beta)):
+                parametros[f'{clave}_{k}'] = value
+    return centro + ((consulta - media) / escala).clip(-4, 4) @ beta
+
+
+def detalle_espacial(data, fit, query, base, parametros, cargar):
+    """Reconstruye el detalle local a partir de un mapa suavizado en espacio y tiempo."""
+    train = fit[data.hours[fit] % 3 == 0]
+    filas = np.r_[train, query]
+    n = len(train)
+    campos = np.concatenate((data.y[train], base)).reshape(-1, 70, 35, 4) / REF_NUM
+    regional = gaussian_filter(campos, (0, 2, 2, 0), mode='nearest')
+    for parte in (slice(0, n), slice(n, None)):
+        mapas = regional[parte]
+        tiempos = data.elapsed[filas[parte]]
+        ids = np.arange(len(tiempos))
+        suma = 2 * mapas
+        for salto in (-3, 3):
+            vecino, existe = horas_vecinas(tiempos, ids, salto)
+            suma += mapas[np.where(existe, vecino, ids)]
+        regional[parte] = suma / 4
+
+    iy, ix = np.rint(data.ij).astype(int)
+    gfs_local = (data.x[filas][:, iy, ix] / REF_NUM).reshape(campos.shape)
+    atributos = np.concatenate((regional, gfs_local, np.gradient(regional, axis=1),
+                               np.gradient(regional, axis=2)), axis=-1).reshape(len(filas), 2450, -1)
+    detalle = (campos[:n] - regional[:n]).reshape(n, 2450, 4)
+    regional = regional.reshape(len(filas), 2450, 4)
+    resultado = np.empty_like(base)
+    for hora in np.unique(data.hours[query]):
+        it = np.flatnonzero(data.hours[train] == hora)
+        iq = np.flatnonzero(data.hours[query] == hora)
+        pesos = np.exp2((data.elapsed[train[it]] - data.elapsed[train[-1]]) / (24 * 45)).astype(np.float32)
+        pesos /= pesos.sum()
+        for inicio in range(0, 2450, 120):
+            celdas = slice(inicio, inicio + 120)
+            estimado = ridge_por_celda(atributos[it, celdas].transpose(1, 0, 2),
+                                       detalle[it, celdas].transpose(1, 0, 2),
+                                       atributos[n + iq, celdas].transpose(1, 0, 2), pesos, .20, .025,
+                                       parametros, f'detalle_{hora}_{inicio}', cargar)
+            resultado[iq, celdas] = (regional[n + iq, celdas] + estimado.transpose(1, 0, 2)) * REF_NUM
+    resultado[..., 0] = resultado[..., 0].clip(0, 100)
+    return resultado
+
+
+def transiciones_tres_horas(data, fit, query, base, parametros, cargar):
+    """Predice cada mapa con los pronósticos de las horas vecinas y la evolución del GFS."""
+    filas = np.r_[fit, query]
+    n = len(fit)
+    tiempos = data.elapsed[filas]
+    horas = data.hours[filas]
+    campos = np.concatenate((data.y[fit], base)).reshape(-1, 70, 35, 4) / REF_NUM
+    local = gaussian_filter(campos, (0, 2.5, 2.5, 0), mode='nearest')
+    regional = gaussian_filter(campos, (0, 7, 7, 0), mode='nearest')
+    iy, ix = np.rint(data.ij).astype(int)
+    gfs = (data.x[filas][:, iy, ix] / REF_NUM).reshape(campos.shape)
+    resultado = base.copy().reshape(-1, 70, 35, 4)
+    for hora in np.unique(horas[n:]):
+        if hora == 0:
+            continue
+        it = np.flatnonzero((np.abs(horas[:n] - hora) <= 1) & (horas[:n] > 0))
+        iq = np.flatnonzero(horas[n:] == hora)
+        train_valido = np.ones(len(it), dtype=bool)
+        query_valido = np.ones(len(iq), dtype=bool)
+        vecinos = []
+        for salto in (-3, 3):
+            if not 0 <= hora + salto <= 21:
+                continue
+            vecino_t, existe_t = horas_vecinas(tiempos[:n], it, salto)
+            vecino_q, existe_q = horas_vecinas(tiempos[n:], iq, salto)
+            # Un mapa de inicialización a las 00 UTC tiene una distribución distinta.
+            train_valido &= existe_t & ((horas[vecino_t] == 0) == (hora + salto == 0))
+            query_valido &= existe_q & ((horas[n + vecino_q] == 0) == (hora + salto == 0))
+            vecinos.append((vecino_t, vecino_q))
+        train, consulta = it[train_valido], iq[query_valido]
+        if len(train) < 12 or not len(consulta):
+            continue
+        posiciones = [np.r_[a[train_valido], n + b[query_valido]] for a, b in vecinos]
+        ids = np.r_[train, n + consulta]
+        edad = (tiempos[train] - tiempos[:n].max()) / (24 * 50)
+        pesos = (np.exp2(edad) * np.exp(-.5 * (horas[train] - hora)**2)).astype(np.float32)
+        pesos /= pesos.sum()
+        for inicio in range(0, 70, 5):
+            banda = slice(inicio, inicio + 5)
+            desfase = (horas[ids] - hora).astype(np.float32)[:, None, None, None]
+            atributos = [gfs[ids, banda], np.broadcast_to(desfase, (len(ids), 5, 35, 1))]
+            for pos in posiciones:
+                suavizado = local[pos, banda]
+                atributos.extend((campos[pos, banda] - suavizado, suavizado - regional[pos, banda],
+                                  regional[pos, banda], np.gradient(suavizado, axis=2),
+                                  gfs[ids, banda] - gfs[pos, banda]))
+            x = np.concatenate(atributos, axis=-1).reshape(len(ids), 175, -1).transpose(1, 0, 2)
+            ancla = np.mean([campos[pos, banda] for pos in posiciones], axis=0)
+            nt = len(train)
+            residuo = (campos[train, banda] - ancla[:nt]).reshape(nt, 175, 4).transpose(1, 0, 2)
+            estimado = ridge_por_celda(x[:, :nt], residuo, x[:, nt:], pesos, .24, .045,
+                                       parametros, f'transicion_{hora}_{inicio}', cargar)
+            pred = ancla[nt:] + estimado.transpose(1, 0, 2).reshape(-1, 5, 35, 4)
+            resultado[consulta, banda] = pred * REF_NUM
+    resultado[..., 0] = resultado[..., 0].clip(0, 100)
+    return resultado.reshape(base.shape)
+
+
+def refinar_campos(data, fit, query, base, parametros=None, cargar=False):
+    """Pesos fijados con los tres bloques de desarrollo de mayo y junio."""
+    inicial = inicio_interpolado(data, fit, query, base, parametros, cargar)
+    espacial = detalle_espacial(data, fit, query, base, parametros, cargar)
+    vecinos = transiciones_tres_horas(data, fit, query, base, parametros, cargar)
+    nuevo = base + .14*(espacial-base) + .14*(vecinos-base) + .55*(inicial-base)
+    nuevo[...,0] = nuevo[...,0].clip(0,100)
+    return nuevo
+
+
+def entrenar_y_exportar(carpeta, destino, pesos, hilos, preentrenado=False, nueva_serie=None):
+    global RUTA_PESOS, USAR_PESOS, HILOS_CPU
+    RUTA_PESOS, USAR_PESOS, HILOS_CPU = pesos, preentrenado, hilos
+    pesos.mkdir(parents=True, exist_ok=True)
+    configurar_hilos = hilos
+    configure(carpeta, configurar_hilos, nueva_serie)
+    data = WeatherData(carpeta, nueva_serie)
+    template, ids, inverse, row, col = read_template(carpeta) if nueva_serie is None else plantilla_prediccion()
     fit = np.arange(len(data.y), dtype=np.int64)
     query = ids.numpy()
-    history = []
-    cache = {}
-    for name, start, stop, alpha in core.CUTS:
-        earlier = core.cutoff_rows(data, start)
-        block = core.intervalo_nuevo(data, start, stop)
-        print(f"Ajuste de referencias temporales | {name}", flush=True)
-        previous = core.referencia_nueva(earlier, block, alpha, cache)
-        history.append((start, block, previous))
-    print(f"Entrenamiento final | {len(fit)} horas | {len(query)} horas de inferencia", flush=True)
-    physical = core.referencia_nueva(fit, query, 1.60, cache)
-    archive = core.nuevo_ensamble(data, fit, query, physical, history)
-    daily = core.predictor_del_ciclo(data, fit, query, archive)
-    fine = core.modelo_regimen_relieve(data, fit, query, round_submission_maps(daily))
-    return data, fit, query, template, inverse, row, col, physical, round_submission_maps(fine)
+    history, cache = [], {}
+    with threadpool_limits(limits=configurar_hilos, user_api='blas'):
+        for name, start, stop, alpha in CUTS:
+            earlier = cutoff_rows(data, start)
+            block = intervalo_nuevo(data, start, stop)
+            print(f'Historial de ajuste | {name}', flush=True)
+            previous = referencia_nueva(earlier, block, alpha, cache)
+            history.append((start, block, previous))
+        print(f'Ajuste final | {len(fit)} horas de entrenamiento | {len(query)} horas a predecir', flush=True)
+        physical = referencia_nueva(fit, query, 1.60, cache)
+        archive = nuevo_ensamble(data, fit, query, physical, history)
+        daily = predictor_del_ciclo(data, fit, query, archive)
+        fine = modelo_regimen_relieve(data, fit, query, round_submission_maps(daily))
+        valley = forecast_candidate(Predictors(carpeta, nueva_serie), query, round_submission_maps(fine).reshape(-1,70,35,4),
+                                    GEO_COEFFICIENTS, PHYS_COEFFICIENTS).reshape(-1,2450,4)
+        base = trayectoria_referencia(data, fit, query, valley)
+        print('Ajustando interpolación de inicio, detalle espacial y transiciones de tres horas…', flush=True)
+        archivo_campos = pesos / 'refinamiento_campos.npz'
+        if preentrenado:
+            with np.load(archivo_campos, allow_pickle=False) as guardados:
+                prediction = refinar_campos(data, fit, query, base, guardados, cargar=True)
+        else:
+            parametros = {}
+            prediction = refinar_campos(data, fit, query, base, parametros)
+            temporal = archivo_campos.with_name('refinamiento_campos.tmp.npz')
+            np.savez_compressed(temporal, **parametros)
+            temporal.replace(archivo_campos)
+    emitir_csv(template, prediction, inverse, row, col, destino)
+    return destino
 
 
-def apply_valles(valles, folder, query, fine):
-    model_data = valles.Predictors(folder)
-    anchor = fine.reshape(-1, 70, 35, 4)
-    maps = valles.forecast_candidate(model_data, query, anchor,
-                                     valles.GEO_COEFFICIENTS, valles.PHYS_COEFFICIENTS)
-    return maps.reshape(len(query), 2450, 4)
-
-
-def save_configuration(valles, weights_dir):
-    import json
-
-    params = {
-        "valles_exposicion": {
-            "coeficientes_geometria": valles.GEO_COEFFICIENTS.tolist(),
-            "coeficientes_exposicion": valles.PHYS_COEFFICIENTS.tolist(),
-            "peso_dinamica": float(valles.DYN_WEIGHT),
-            "pesos_exposicion": valles.PHYS_WEIGHT.tolist(),
-        },
-        "ultimo_intento": {
-            "estado": SELECTED_STATE,
-            "parametros_estado": SELECTED_STATES[SELECTED_STATE],
-            "mezcla_humedad": HUMIDITY_BLEND,
-            "mezcla_viento": WIND_BLEND,
-            "conservar_humedad_medianoche": PRESERVE_MIDNIGHT_RH,
-        },
-    }
-    path = weights_dir / "configuracion_ensamble.json"
-    path.write_text(json.dumps(params, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-def generate_submissions(folder, output, weights_dir, threads):
-    core = module_from_source("_pucp_reference", REFERENCE_SOURCE)
-    valles = module_from_source("_pucp_valles", VALLEYS_SOURCE)
-    weights_dir.mkdir(parents=True, exist_ok=True)
-
-    def save_neural(name, model):
-        core.torch.save(model.state_dict(), weights_dir / f"{name}.pt")
-
-    def save_booster(name, booster):
-        booster.save_model(str(weights_dir / f"{name}.txt"))
-
-    core.save_neural = save_neural
-    core.save_booster = save_booster
-    save_configuration(valles, weights_dir)
-    with valles.choose_data(folder) as (data_folder, _):
-        with valles.threadpool_limits(limits=threads, user_api="blas"):
-            d, fit, q, template, inverse, row, col, _, fine = train_reference(core, data_folder, threads)
-            anchor = apply_valles(valles, data_folder, q, fine)
-            prediction = final_adjustment(core, d, fit, q, anchor)
-        core.emitir_csv(template.copy(), anchor, inverse, row, col, output / "submission_pucp_valles_exposicion.csv")
-        core.emitir_csv(template, prediction, inverse, row, col, output / "submission.csv")
+def carpeta_de_datos(ruta, datos_nuevos=False):
+    requeridos = ("train.npz", "static.npz") if datos_nuevos else ARCHIVOS
+    candidatos = [ruta]
+    if ruta == Path('/data'):
+        if '__file__' in globals():
+            candidatos.append(Path(__file__).resolve().parents[1] / 'data')
+        candidatos.append(Path.cwd() / 'data')
+        candidatos.append(Path('/kaggle/input/competitions') / COMPETENCIA)
+        candidatos.append(Path('/kaggle/input') / COMPETENCIA)
+    for carpeta in candidatos:
+        if all((carpeta / nombre).is_file() for nombre in requeridos):
+            return carpeta
+    if ruta != Path('/data'):
+        faltan = ', '.join(nombre for nombre in requeridos if not (ruta / nombre).is_file())
+        raise FileNotFoundError(f'Faltan archivos oficiales en {ruta}: {faltan}')
+    return descargar_datos()
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Reproduce las dos entregas de Sysforce-Astra.")
-    parser.add_argument("--datos", type=Path, help="Ruta opcional a la carpeta o ZIP de los datos oficiales.")
-    parser.add_argument("--salidas", type=Path, default=Path("."))
-    parser.add_argument("--pesos", type=Path, default=Path("models"))
-    parser.add_argument("--hilos", type=int, default=max(1, min(4, os.cpu_count() or 1)))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--datos', type=Path, default=Path(CARPETA_DATOS),
+                        help='Carpeta con los cuatro archivos oficiales (predeterminada: /data).')
+    parser.add_argument('--gfs', type=Path, help='Serie nueva de GFS en NPZ con X y times. Usa los pesos guardados.')
+    parser.add_argument('--salida', type=Path, help='Ruta al CSV de salida.')
+    parser.add_argument('--pesos', type=Path, default=Path('models'))
+    parser.add_argument('--hilos', type=int, default=max(1, min(4, os.cpu_count() or 1)))
+    parser.add_argument('--preentrenado', action='store_true',
+                        help='Carga los pesos de PyTorch, LightGBM y los coeficientes de Campos.')
     args = parser.parse_args(argv)
     if args.hilos < 1:
-        parser.error("--hilos debe ser mayor o igual a 1.")
-    data = args.datos
-    if data is None and not Path("data").is_dir() and (Path("..") / "data" / "train.npz").is_file():
-        data = Path("..") / "data"
-    weights = args.pesos
-    if weights == Path("models") and Path.cwd().name == "train" and (Path("..") / "models").is_dir():
-        weights = Path("..") / "models"
-    generate_submissions(data, args.salidas, weights, args.hilos)
+        parser.error('--hilos debe ser positivo')
+    if args.gfs is not None and (args.gfs.suffix.lower() != '.npz' or not args.gfs.is_file()):
+        parser.error('--gfs debe señalar un archivo NPZ que exista')
+    args.salida = args.salida or Path('prediccion_wrf.csv' if args.gfs else 'submission.csv')
+    if args.salida.suffix.lower() != '.csv' or args.salida.name.lower() == 'sample_submission.csv':
+        parser.error('--salida debe ser un CSV con un nombre distinto de sample_submission.csv')
+    preentrenado = args.preentrenado or args.gfs is not None
+    if preentrenado:
+        requeridos = ['refinamiento_cnn.pt','ciclo_diario.pt','relieve_recurrente.pt','refinamiento_campos.npz']
+        requeridos += [f'lgb_relieve_balance_{modo}_{v}.txt'
+                       for modo in ('regimenes','temporal') for v in COLS]
+        faltan = [nombre for nombre in requeridos if not (args.pesos / nombre).is_file()]
+        if faltan:
+            parser.error(f'Faltan pesos en {args.pesos}: {", ".join(faltan)}')
+    carpeta = carpeta_de_datos(args.datos, datos_nuevos=args.gfs is not None)
+    entrenar_y_exportar(carpeta, args.salida, args.pesos, args.hilos, preentrenado, args.gfs)
 
 
-if __name__ == "__main__":
-    notebook = Path(sys.argv[0]).stem in {"colab_kernel_launcher", "ipykernel_launcher"} or "__file__" not in globals()
+if __name__ == '__main__':
+    notebook = '__file__' not in globals()
     main([] if notebook else None)

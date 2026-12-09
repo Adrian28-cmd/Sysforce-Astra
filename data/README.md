@@ -1,8 +1,10 @@
-# Datos de la competencia
+# Datos oficiales de la competencia
 
-Archivos del conjunto meteorológico GFS→WRF. Los archivos binarios se almacenan en Git LFS.
+Coloca `train.npz`, `test.npz`, `static.npz` y `sample_submission.csv` juntos en esta carpeta o indica su ubicación con `--datos`. El entrenamiento prueba primero `/data`. Si usas la configuración predeterminada, también busca aquí y en la entrada de Kaggle antes de intentar una descarga.
 
-- `train.npz`: entradas GFS y objetivos WRF de 2,935 horas (18 feb–30 jun 2024).
-- `test.npz`: entradas GFS de 792 horas (2 jul–4 ago 2024); los objetivos se predicen.
-- `static.npz`: relieve (DEM) y coordenadas de ambas grillas.
-- `sample_submission.csv`: plantilla de envío con climatología.
+- `train.npz` contiene 2 935 horas de GFS y sus campos WRF.
+- `test.npz` contiene 792 horas de GFS para inferencia.
+- `static.npz` contiene el relieve y las coordenadas de ambas grillas.
+- `sample_submission.csv` establece los IDs, su orden y las columnas de salida.
+
+Mantén los cuatro archivos en tu copia local. Las reglas del hackathon prohíben redistribuir los datos de la competencia. [Datos de Kaggle](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026/data) · [Reglas](https://www.kaggle.com/competitions/hackathon-ia-pucp-2026/rules)

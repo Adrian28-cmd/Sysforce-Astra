@@ -1,13 +1,15 @@
-# Modelos de Sysforce-Astra
+# Pesos del ensamble Campos
 
-Último Intento y Valles y Exposición comparten el ensamble de modelos entrenados con los datos oficiales. El notebook de [train/](../train/submission_notebook.ipynb) reproduce ambos envíos y exporta los parámetros de las ramas entrenadas.
-
-| Archivo | Contenido |
+| Archivos | Parámetros |
 | --- | --- |
-| `refinamiento_cnn.pt` | Pesos de la CNN de refinamiento espacial |
-| `ciclo_diario.pt` | Pesos de la red del ciclo diario |
-| `relieve_recurrente.pt` | Pesos de la red secuencial condicionada por el relieve |
+| `refinamiento_cnn.pt`, `ciclo_diario.pt`, `relieve_recurrente.pt` | Pesos de las tres redes compartidas por el ensamble |
 | `lgb_relieve_balance_*.txt` | Árboles LightGBM por configuración y variable |
-| `configuracion_ensamble.json` | Coeficientes de la corrección de Valles y configuración del ajuste de Último Intento |
+| `refinamiento_campos.npz` | Coeficientes, medias y escalas ajustados para la interpolación inicial, el detalle espacial y las transiciones de tres horas |
 
-Los archivos de PyTorch contienen el `state_dict`. El notebook vuelve a calcular las climatologías, las regresiones y las ramas de Kernel Ridge con los datos oficiales.
+Carga estos pesos y genera el envío con los datos oficiales.
+
+```bash
+python train/submission_pucp.py --preentrenado --pesos models --salida submission.csv
+```
+
+El ensamble híbrido reconstruye sus climatologías, núcleos de regresión y calibraciones a partir de los archivos oficiales. En el modo `--preentrenado` todavía se recalculan las referencias históricas fuera de muestra, incluidas sus CNN de validación. El refinamiento Campos aplica sus parámetros guardados a las predicciones del ensamble base. Los archivos guardan parámetros aprendidos y excluyen el estado de los optimizadores.
