@@ -1,35 +1,21 @@
-# Entrenamiento del ensamble Campos
+# Reproducción de los envíos de Sysforce-Astra
 
-Usa Python 3.12 y ejecuta desde la raíz del repositorio.
+El notebook `submission_notebook.ipynb` reproduce las dos variantes del equipo a partir de los datos oficiales de la competencia.
 
-```bash
-python -m pip install -r requirements.txt
-python train/submission_pucp.py
-```
-
-El entrenamiento genera `submission.csv` con las 646 800 filas en el orden oficial y guarda los pesos en `models/`. Busca los datos primero en `/data` y luego en la carpeta `data/` del proyecto o en la entrada de Kaggle. Si no encuentra una copia con la ruta predeterminada, descarga los datos de la competencia.
-
-Puedes cambiar `CARPETA_DATOS` al comienzo del script o indicar la ruta al ejecutarlo.
-
-```bash
-python train/submission_pucp.py --datos "/ruta/a/la/data" --salida train/submissions/submission.csv
-```
-
-Para reproducir el entrenamiento en Kaggle o Colab ejecuta [submission_notebook.ipynb](submission_notebook.ipynb). Si Kaggle solicita autenticación, acepta las reglas con tu cuenta y habilita `KAGGLE_API_TOKEN` como secreto de Colab.
-
-## Predicción con una serie GFS nueva
-
-```bash
-python train/submission_pucp.py --gfs serie_gfs.npz --datos data --salida prediccion_wrf.csv
-```
-
-El argumento `--gfs` carga los pesos de `models/`. En `data/` se necesitan `train.npz` y `static.npz` oficiales para las etapas de calibración y la geometría. La serie nueva puede tener una cantidad variable de horas y se entrega en un archivo NPZ con estas dos claves.
-
-| Clave | Formato |
+| Variante | CSV que genera el notebook |
 | --- | --- |
-| `X` | Matriz `(N, 17, 13, 4)` con humedad relativa (%), temperatura (K), viento hacia el este y hacia el norte (m/s), en ese orden. Usa la malla GFS definida en `static.npz`, con la primera fila al norte y la primera columna al oeste. |
-| `times` | Una cadena UTC `YYYYMMDDHH` por mapa, en orden cronológico, con fechas posteriores al último dato de entrenamiento. |
+| Último Intento | `submission.csv` |
+| Valles y Exposición | `submission_pucp_valles_exposicion.csv` |
 
-Si ya tienes las matrices, puedes guardar el archivo con `np.savez_compressed("serie_gfs.npz", X=X, times=times)`. El proyecto también incluye `app.gfs_forecast.get_gfs_forecast` para descargar GFS reciente y generar el mismo archivo con `cache_path="serie_gfs.npz"`.
+Este flujo sirve para reproducir/entrenar fuera del servidor y generar CSV de submission. No forma parte del proceso de instalación Android ni debe ejecutarse en el servidor Sysforce de producción. Coloca los archivos oficiales en `data/` o configura el acceso a la competencia en Kaggle para que el notebook los descargue.
 
-Incluye el día UTC completo cuando esté disponible. Las horas intermedias dan contexto al modelo. El CSV contiene una fila por celda de la malla WRF de 70 × 35 para cada hora disponible divisible por tres. La primera fila de esa malla está al sur. Usa las series externas para pronósticos del producto. Para reproducir el envío de la competencia, ejecuta el script con los archivos oficiales y omite `--gfs`.
+Para reproducir el entrenamiento desde la raíz del repositorio, usa Python 3.12 y ejecuta:
+
+```bash
+pip install -r train/requirements.txt
+python train/submission_pucp.py --datos data --salidas train/reproducido --pesos models
+```
+
+La ejecución reconstruye las ramas compartidas una vez y genera los dos CSV con los IDs y las columnas de la plantilla oficial. Conserva las semillas y la configuración de los modelos originales. Los checkpoints exportados se describen en [models/README.md](../models/README.md).
+
+Las copias locales en `train/submissions/` conservan el contenido de los CSV originales. Git ignora los CSV y los archivos de datos. La reconstrucción de Valles y Exposición desde los datos oficiales puede diferir ligeramente de su CSV original porque el envío original utilizó un CSV intermedio de Ajuste Fino.
