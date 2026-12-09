@@ -2,7 +2,8 @@
 
 **Producto:** WayraGo, app Android conectada al backend Sysforce para consultar información meteorológica de localidades de la Cordillera Blanca.\
 **Código:** este repositorio.\
-**Video pitch e integrantes:** no consignados en el material disponible; añadir los datos oficiales del equipo antes de enviar el reporte.
+**Integrantes:** Briceño Cabello, Cristhian Javier; Vilcas Pilco, Adrián; Villanueva Calderón, Jostin Daniel.  
+**Video pitch:** https://youtu.be/MUhLsVp_X6Y?si=Qh3AzUd6AhtBx0bt
 
 ## 1. Modelo y arquitectura
 
